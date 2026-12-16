@@ -149,11 +149,11 @@
     <li>적어 주신 내용은 저희가 묶고 정리해서 체크리스트로 만듦</li></ul></div>
   <div class="box amber"><b class="h">작성할 내용</b><ul style="margin:0">
     <li><b>공사 종류</b>: 견적하시는 공사의 종류</li>
-    <li><b>초기 체크리스트</b>: 문서를 처음 받아 볼 때 가장 먼저 확인하는 것</li>
-    <li><b>세부 체크리스트</b>: 견적을 낼 때 세부적으로 확인하는 것</li></ul></div>
+    <li><b>초기 체크리스트</b>: 견적에 힘을 실어 참여할지 판단할 때, 중요하게 봐야 할 부분. <b>큰 항목만</b> 작성</li>
+    <li><b>세부 체크리스트</b>: 현장설명회 이후 견적을 작성할 때 확인하는 모든 것. <b>사소한 것까지 전부</b> 작성</li></ul></div>
   <div class="box gray"><b class="h">작성 방법</b><ul style="margin:0">
     <li>작성 시기: 회의 후 (회의 때 설명드림)</li>
-    <li>한 줄에 하나씩, 생각나는 대로 모두 작성. 자세할수록 좋음</li>
+    <li>한 줄에 하나씩, 생각나는 대로 작성</li>
     <li>순서와 표현은 자유. 평소 쓰시는 말 그대로</li>
     <li>모르는 칸은 비워 두기</li>
     <li>작성 중인 내용은 이 컴퓨터의 브라우저에 자동 저장. 여러 번 나눠서 작성 가능 (같은 컴퓨터, 같은 브라우저)</li></ul></div>
@@ -168,12 +168,12 @@
 </section>
 <section class="pg" id="init">
   <h2>2. 초기 체크리스트</h2>
-  <div class="box gray"><ul style="margin:0"><li>문서를 처음 받아 볼 때 가장 먼저 확인하는 것</li><li>쓰이는 곳: 02 초기 분석</li><li>해당 공사 종류: 특정 공사에서만 확인하는 항목이면 선택 (여러 개 가능). 모든 공사면 그대로 두기</li></ul></div>
+  <div class="box gray"><ul style="margin:0"><li>견적에 힘을 실어 참여할지 판단할 때, 중요하게 봐야 할 부분을 작성</li><li><b>큰 항목만</b> 작성. 세부 내용은 3. 세부 체크리스트에 작성</li><li>쓰이는 곳: 02 초기 분석</li><li>해당 공사 종류: 특정 공사에서만 확인하는 항목이면 선택 (여러 개 가능). 모든 공사면 그대로 두기</li></ul></div>
   <table class="cl" data-key="init"><thead><tr><th>번호</th><th>확인하는 내용</th><th style="width:24%">어느 문서에서 보는지</th><th style="width:18%">해당 공사 종류</th><th></th></tr></thead><tbody></tbody></table><div class="btns"><button type="button" onclick="addRow('init')">+ 줄 추가</button></div>
 </section>
 <section class="pg" id="detail">
   <h2>3. 세부 체크리스트</h2>
-  <div class="box gray"><ul style="margin:0"><li>견적을 낼 때 세부적으로 확인하는 것</li><li>BM이나 도면에 없어서 따로 챙겨 넣는 범위도 함께 작성</li><li>쓰이는 곳: 03 세부 분석, 물량·원가 산출</li><li>해당 공사 종류: 특정 공사에서만 확인하는 항목이면 선택 (여러 개 가능). 모든 공사면 그대로 두기</li></ul></div>
+  <div class="box gray"><ul style="margin:0"><li>현장설명회 이후 견적을 작성할 때 확인하는 모든 것을 작성</li><li>견적 작성에 필요한 것이면 <b>사소한 것까지 전부</b> 작성. 자세할수록 좋음</li><li>BM이나 도면에 없어서 따로 챙겨 넣는 범위도 함께 작성</li><li>쓰이는 곳: 03 세부 분석, 물량·원가 산출</li><li>해당 공사 종류: 특정 공사에서만 확인하는 항목이면 선택 (여러 개 가능). 모든 공사면 그대로 두기</li></ul></div>
   <table class="cl" data-key="detail"><thead><tr><th>번호</th><th>확인하는 내용</th><th style="width:24%">어느 문서에서 보는지</th><th style="width:18%">해당 공사 종류</th><th></th></tr></thead><tbody></tbody></table><div class="btns"><button type="button" onclick="addRow('detail')">+ 줄 추가</button></div>
 </section>
 <section class="pg" id="send">
@@ -187,7 +187,7 @@
 <script>
 const KEY='quoteai-checklist-v2';
 const COLS={kinds:['공사 종류','어떤 공사인지'],init:['확인하는 내용','어느 문서에서 보는지','해당 공사 종류'],detail:['확인하는 내용','어느 문서에서 보는지','해당 공사 종류']};
-const MIN={kinds:5,init:15,detail:15};
+const MIN={kinds:5,init:8,detail:15};
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function rowHtml(k,n,v){let h='<tr><td class="n">'+n+'</td>';COLS[k].forEach((c,i)=>{const x=v[i]||'';
     h+=(c==='해당 공사 종류')?'<td><details class="ms" data-v="'+esc(x)+'"><summary></summary><div class="opts"></div></details></td>':'<td><textarea oninput="save()">'+esc(x)+'</textarea></td>';});
@@ -246,8 +246,8 @@ function xlsxFiles(){const d=collect();const F='맑은 고딕';
    ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
    ['xl/styles.xml',styles],
    ['xl/worksheets/sheet1.xml',sheetXml('kinds','공사 종류 — 견적하시는 공사에 어떤 종류가 있는지',d.who,d.kinds)],
-   ['xl/worksheets/sheet2.xml',sheetXml('init','초기 체크리스트 — 문서를 처음 받아 볼 때 가장 먼저 확인하시는 것',d.who,d.init)],
-   ['xl/worksheets/sheet3.xml',sheetXml('detail','세부 체크리스트 — 견적을 낼 때 세부적으로 파악하셔야 하는 것',d.who,d.detail)]];}
+   ['xl/worksheets/sheet2.xml',sheetXml('init','초기 체크리스트 — 견적에 힘을 실어 참여할지 판단할 때, 중요하게 봐야 할 부분',d.who,d.init)],
+   ['xl/worksheets/sheet3.xml',sheetXml('detail','세부 체크리스트 — 현장설명회 이후 견적을 작성할 때 확인하는 모든 것',d.who,d.detail)]];}
 async function download(){const d=collect();const who=(d.who||'').trim().replace(/[\/:*?"<>|]/g,'')||'작성자';const name='견적 체크리스트 회신_'+who+'.xlsx';const blob=zip(xlsxFiles());
   if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});const w=await h.createWritable();await w.write(blob);await w.close();document.getElementById('saved').textContent='저장했습니다: '+h.name;return;}catch(e){if(e.name==='AbortError')return;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
