@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공사 견적 AI · 견적 체크리스트 작성 요청</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --sub:#5b6476; --line:#e3e6ec;
+    --blue:#2457c5; --blue-bg:#eaf0fc; --green:#1f7a4d; --green-bg:#e6f4ec;
+    --amber:#9a6200; --amber-bg:#fdf3e1; --red:#b3261e; --red-bg:#fbeaea; --gray-bg:#f0f2f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  .wrap{display:grid;grid-template-columns:240px 1fr;max-width:1280px;margin:0 auto}
+  nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);background:#fbfbfc}
+  nav .t{font-weight:700;font-size:14px;margin-bottom:12px}
+  nav a{display:block;color:var(--sub);text-decoration:none;font-size:13.5px;padding:5px 8px;border-radius:6px}
+  nav a:hover{background:var(--gray-bg);color:var(--ink)}
+  main{padding:32px 44px 80px}
+  header h1{font-size:26px;margin:0 0 6px}
+  header .meta{color:var(--sub);font-size:13.5px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 28px;margin:22px 0}
+  h2{font-size:20px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  h3{font-size:16px;margin:22px 0 8px}
+  h4{font-size:14.5px;margin:16px 0 6px;color:var(--sub)}
+  ul{margin:6px 0 10px;padding-left:20px} li{margin:2px 0}
+  table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--gray-bg);font-weight:600;white-space:nowrap}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:4px;white-space:nowrap}
+  .ok{background:var(--green-bg);color:var(--green)}
+  .pr{background:var(--blue-bg);color:var(--blue)}
+  .q{background:var(--amber-bg);color:var(--amber)}
+  .warn{background:var(--red-bg);color:var(--red)}
+  .us{background:#efe9fb;color:#5b3aa8}
+  .src{color:var(--sub);font-size:12.5px}
+  .box{border-radius:10px;padding:14px 18px;margin:12px 0}
+  .box.blue{background:var(--blue-bg)} .box.amber{background:var(--amber-bg)} .box.red{background:var(--red-bg)} .box.gray{background:var(--gray-bg)}
+  .box b.h{display:block;margin-bottom:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0 6px}
+  .kpi div{background:var(--gray-bg);border-radius:10px;padding:12px;text-align:center}
+  .kpi b{display:block;font-size:20px} .kpi span{font-size:12.5px;color:var(--sub)}
+  .bar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:8px 0 4px;font-size:12px;color:#fff}
+  .bar div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  details{border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:8px 0;background:#fcfcfd}
+  details summary{cursor:pointer;font-weight:600;padding:4px 0}
+  .tree{font-family:Consolas,"D2Coding",monospace;background:var(--gray-bg);border-radius:8px;padding:12px 16px;font-size:13.5px;line-height:1.7;white-space:pre}
+  media print{nav{display:none}.wrap{display:block}section{break-inside:avoid}}
+  media (max-width:900px){.wrap{display:block}nav{display:none}main{padding:20px}.grid2,.kpi{grid-template-columns:1fr}}
+  .rv{border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;background:#fff}
+  .rv h3{margin-top:0}
+  .st{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px}
+  .st.done{background:var(--green-bg);color:var(--green)} .st.ing{background:var(--amber-bg);color:var(--amber)}
+  .qd{background:var(--gray-bg);border-radius:8px;padding:8px 12px;font-size:14px;margin:6px 0 10px}
+  .flow{font-family:Consolas,"D2Coding",monospace;background:var(--gray-bg);border-radius:8px;padding:10px 14px;font-size:13.5px;white-space:pre-wrap}
+
+  .stg{border-top:3px solid var(--blue)}
+  .stg h2 .no{color:var(--blue);margin-right:6px}
+  .pend{background:var(--gray-bg);border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--sub);margin:8px 0}
+
+  .ask{background:var(--amber-bg);border-radius:8px;padding:12px 16px;margin:10px 0}
+  .cl{width:100%;border-collapse:collapse;margin:8px 0}
+  .cl th{background:#1F3A5F;color:#fff;font-weight:600;padding:7px 8px;font-size:13.5px}
+  .cl td{border:1px solid #d5dae3;padding:0;vertical-align:top}
+  .cl td.n{width:42px;text-align:center;padding:8px 0;color:var(--sub);font-size:13px}
+  .cl td.d{width:42px;text-align:center}
+  details.ms{position:relative;background:#fffdf3;min-height:38px}
+  details.ms summary{list-style:none;cursor:pointer;padding:8px 22px 8px 8px;font-size:13.5px;color:var(--sub);white-space:nowrap}
+  details.ms summary::-webkit-details-marker{display:none}
+  details.ms summary::after{content:'▾';position:absolute;right:7px;top:8px;color:var(--sub)}
+  details.ms.on summary{color:inherit;font-weight:600}
+  details.ms .opts{position:absolute;z-index:20;right:0;top:100%;min-width:100%;background:#fff;border:1px solid #b8bfcc;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:6px 8px}
+  details.ms label{display:block;white-space:nowrap;padding:4px 2px;font-size:13.5px;cursor:pointer}
+  details.ms .hint{margin:4px 2px;font-size:12px;color:var(--sub);white-space:nowrap}
+  .cl textarea{width:100%;box-sizing:border-box;border:0;padding:8px;font:inherit;font-size:14px;resize:vertical;min-height:38px;background:#fffdf3}
+  .cl textarea:focus{outline:2px solid #2457c5;background:#fff}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .btns button,.cl button{font:inherit;font-size:13.5px;border:1px solid #b8bfcc;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+  .btns button.pri{background:#2457c5;color:#fff;border-color:#2457c5}
+  .cl button{padding:2px 8px;color:var(--sub)}
+  .who{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #b8bfcc;border-radius:6px;width:220px;background:#fffdf3}
+  .saved{color:var(--sub);font-size:13px}
+  @media print{nav,.btns,.cl button{display:none}.cl textarea{border:0;resize:none}}
+
+
+  main{min-width:0}
+  .lf-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .lf{position:relative;font-size:12px}
+  .lf .band{position:absolute;top:0;bottom:0}
+  .lf .band.odd{background:#f7f8fa}
+  .lf .sh{position:absolute;top:0;height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:15px}
+  .lf .sh .n{color:var(--blue)}
+  .lf .sh small{font-weight:400;color:var(--sub);font-size:12.5px}
+  .lf .ln{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+  .lf .ll{position:absolute;left:0;width:90px;padding:6px 8px;font-weight:700;font-size:14.5px;background:rgba(255,255,255,.85)}
+  .lf .ll small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+  .lf .bx{position:absolute;border:1px solid #c9ced8;border-radius:8px;padding:5px 7px;line-height:1.38;box-sizing:border-box;overflow:hidden;z-index:2}
+  .lf .bx b{display:block;font-size:14px}
+  .lf .bx .no{color:var(--sub);font-size:12px;margin-right:3px;font-weight:400}
+  .lf .bx span.s{font-size:12.5px;color:#3b4252}
+  .lf .bx.chg{outline:2px solid #e07b00;outline-offset:-1px}
+  .lf svg{position:absolute;left:0;top:0;z-index:1}
+  .lf svg text{font-size:12.5px;fill:#5b6476}
+  .ag{display:grid;grid-template-columns:90px repeat(8,minmax(130px,1fr));gap:4px;overflow-x:auto;font-size:12px}
+  .ag .h{background:var(--gray-bg);border-radius:6px;padding:6px;font-weight:700;text-align:center}
+  .ag .h .n{color:var(--blue);display:block}
+  .ag .a{font-weight:700;padding:6px;border-radius:6px;background:var(--gray-bg)}
+  .ag .c{border:1px dashed var(--line);border-radius:6px;padding:4px;min-height:36px}
+  .ag .k{border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin-bottom:4px;line-height:1.4}
+  .ag .k.chg{outline:2px solid #e07b00;outline-offset:-1px}
+  .ag .k .no{color:var(--sub);font-size:11px;margin-right:3px}
+  .lf .bx.hl{outline:3px solid #2457c5;outline-offset:1px}
+  .lf .hlt{position:absolute;z-index:3;background:#2457c5;color:#fff;font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px}
+  .chgkey{display:inline-block;width:14px;height:10px;outline:2px solid #e07b00;border-radius:3px;margin:0 4px -1px 0}
+
+  /* CLV2 */
+  .wrap{display:block;max-width:none;margin:0} main{padding:20px 28px 60px}
+  header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap} header h1{font-size:22px;margin:0}
+  section{margin:14px 0;padding:20px 24px}
+  .tabs{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .tabs .sp{flex:1}
+  .tabs button,.zoombtn{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 16px}
+  .tabs button:hover{background:var(--gray-bg)} .tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+  .tabs button:disabled{opacity:.4;cursor:default}
+  .box b.h{display:block;margin-bottom:4px}
+  .fbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap} .fbar p{color:var(--blue);font-weight:600;margin:6px 0}
+  .lf .bx.hl{cursor:pointer} .lf .bx:not(.hl){opacity:.55}
+  .lf .hlt{font-size:12.5px}
+  .cl th{background:var(--gray-bg);color:var(--ink);border:1px solid #d5dae3}
+  .cl textarea,details.ms summary{font-size:15px}
+  [hidden]{display:none!important}
+  @page{size:A3 landscape;margin:10mm}
+  @media print{.tabs,.zoombtn,.btns,.cl button{display:none!important}[hidden]{display:block!important}.lf{zoom:.5!important}.lf .bx{opacity:1!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+<header><h1>공사 견적 AI · 견적 체크리스트 작성 요청</h1><div class="meta">견적 담당 · 회의 후 작성</div></header>
+<div class="tabs"><button type="button" id="prev">← 이전</button><button type="button" class="go" data-g="intro">요청 내용</button><button type="button" class="go" data-g="kinds">1. 공사 종류</button><button type="button" class="go" data-g="init">2. 초기 체크리스트</button><button type="button" class="go" data-g="detail">3. 세부 체크리스트</button><button type="button" class="go" data-g="send">4. 회신</button><button type="button" id="next">다음 →</button><span class="sp"></span><span class="saved" id="saved"></span></div>
+<section class="pg" id="intro">
+  <h2>요청 내용</h2>
+  <div class="box blue"><b class="h">목적</b><ul style="margin:0">
+    <li>AI가 문서에서 무엇을 뽑아야 하는지 정하는 기준</li>
+    <li>적어 주신 내용은 저희가 묶고 정리해서 체크리스트로 만듦</li></ul></div>
+  <div class="box amber"><b class="h">작성할 내용</b><ul style="margin:0">
+    <li><b>공사 종류</b>: 견적하시는 공사의 종류</li>
+    <li><b>초기 체크리스트</b>: 문서를 처음 받아 볼 때 가장 먼저 확인하는 것</li>
+    <li><b>세부 체크리스트</b>: 견적을 낼 때 세부적으로 확인하는 것</li></ul></div>
+  <div class="box gray"><b class="h">작성 방법</b><ul style="margin:0">
+    <li>작성 시기: 회의 후 (회의 때 설명드림)</li>
+    <li>한 줄에 하나씩, 생각나는 대로 모두 작성. 자세할수록 좋음</li>
+    <li>순서와 표현은 자유. 평소 쓰시는 말 그대로</li>
+    <li>모르는 칸은 비워 두기</li>
+    <li>작성 중인 내용은 이 컴퓨터의 브라우저에 자동 저장. 여러 번 나눠서 작성 가능 (같은 컴퓨터, 같은 브라우저)</li></ul></div>
+  <h3>체크리스트가 쓰이는 곳</h3>
+  <div class="fbar"><p>파란 테두리 박스를 누르면 그 체크리스트가 열림</p><button type="button" class="zoombtn" id="zoom">크게 보기</button></div>
+  <div class="lf-wrap"><div class="lf" style="width:2730px;height:1004px"><div class="band" style="left:96px;width:656px"></div><div class="sh" data-s="01" style="left:96px;width:656px"><span><span class="n">01</span> RFQ 접수·등록</span></div><div class="band odd" style="left:752px;width:328px"></div><div class="sh" data-s="02" style="left:752px;width:328px"><span><span class="n">02</span> 초기 분석</span><small>초기 체크리스트</small></div><div class="band" style="left:1080px;width:492px"></div><div class="sh" data-s="03" style="left:1080px;width:492px"><span><span class="n">03</span> 세부 분석·물량·원가</span><small>세부 체크리스트</small></div><div class="band odd" style="left:1572px;width:328px"></div><div class="sh" data-s="04" style="left:1572px;width:328px"><span><span class="n">04</span> 견적서·승인</span></div><div class="band" style="left:1900px;width:164px"></div><div class="sh" data-s="05" style="left:1900px;width:164px"><span><span class="n">05</span> 제출·기술평가</span><small>해당 시</small></div><div class="band odd" style="left:2064px;width:164px"></div><div class="sh" data-s="06" style="left:2064px;width:164px"><span><span class="n">06</span> 가격 협상·최종 견적</span></div><div class="band" style="left:2228px;width:328px"></div><div class="sh" data-s="07" style="left:2228px;width:328px"><span><span class="n">07</span> 수주 결과</span></div><div class="band odd" style="left:2556px;width:164px"></div><div class="sh" data-s="08" style="left:2556px;width:164px"><span><span class="n">08</span> 실행예산 인계</span></div><div class="ln" style="top:52px"></div><div class="ll" style="top:52px;color:#8a5a00">발주처<small>외부</small></div><div class="ln" style="top:188px"></div><div class="ll" style="top:188px;color:#1d2330">영업<small>견적 담당·지원 담당</small></div><div class="ln" style="top:324px"></div><div class="ll" style="top:324px;color:#1d2330">영업임원<small>1차 검토</small></div><div class="ln" style="top:460px"></div><div class="ll" style="top:460px;color:#1d2330">대표<small>최종 승인</small></div><div class="ln" style="top:596px"></div><div class="ll" style="top:596px;color:#5b3aa8">AI<small>분석·초안</small></div><div class="ln" style="top:732px"></div><div class="ll" style="top:732px;color:#2457c5">시스템<small>등록·저장·이력</small></div><div class="ln" style="top:868px"></div><div class="ll" style="top:868px;color:#5b6476">실행예산<small>다음 단계</small></div><svg width="2730" height="1004"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6476"/></marker></defs><path d="M178.0,177.0 L178.0,607.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M249.0,664.0 L271.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M413.0,664.0 L424.0,664.0 L424.0,256.0 L435.0,256.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="427.0" y="464.0" paint-order="stroke" stroke="#fff" stroke-width="3">확인 요청</text><path d="M577.0,256.0 L588.0,256.0 L588.0,800.0 L599.0,800.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="591.0" y="532.0" paint-order="stroke" stroke="#fff" stroke-width="3">등록</text><path d="M670.0,743.0 L670.0,721.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M741.0,664.0 L763.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M834.0,607.0 L834.0,313.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="838.0" y="464.0" paint-order="stroke" stroke="#fff" stroke-width="3">분석 결과</text><path d="M905.0,256.0 L916.0,256.0 L916.0,392.0 L927.0,392.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="919.0" y="328.0" paint-order="stroke" stroke="#fff" stroke-width="3">보고서</text><path d="M998.0,449.0 L998.0,471.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1002.0" y="464.0" paint-order="stroke" stroke="#fff" stroke-width="3">10억 이상</text><path d="M1069.0,392.0 L1080.0,392.0 L1080.0,664.0 L1091.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1083.0" y="532.0" paint-order="stroke" stroke="#fff" stroke-width="3">진행</text><path d="M1069.0,528.0 L1080.0,528.0 L1080.0,664.0 L1091.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1233.0,664.0 L1244.0,664.0 L1244.0,256.0 L1255.0,256.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1233.0,664.0 L1419.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1397.0,800.0 L1408.0,800.0 L1408.0,664.0 L1419.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1411.0" y="736.0" paint-order="stroke" stroke="#fff" stroke-width="3">단가</text><path d="M1397.0,256.0 L1408.0,256.0 L1408.0,664.0 L1419.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1411.0" y="464.0" paint-order="stroke" stroke="#fff" stroke-width="3">단가</text><path d="M1561.0,664.0 L1572.0,664.0 L1572.0,256.0 L1583.0,256.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1654.0,313.0 L1654.0,607.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1725.0,664.0 L1736.0,664.0 L1736.0,392.0 L1747.0,392.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1818.0,449.0 L1818.0,471.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1889.0,528.0 L1900.0,528.0 L1900.0,256.0 L1911.0,256.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1903.0" y="396.0" paint-order="stroke" stroke="#fff" stroke-width="3">승인</text><path d="M1982.0,199.0 L1982.0,177.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1986.0" y="192.0" paint-order="stroke" stroke="#fff" stroke-width="3">제출</text><path d="M1982.0,313.0 L1982.0,743.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2053.0,120.0 L2075.0,120.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2146.0,177.0 L2146.0,199.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2146.0,313.0 L2146.0,335.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2146.0,449.0 L2146.0,471.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2217.0,256.0 L2225.0,256.0 L2225.0,800.0 L2217.0,800.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2217.0,528.0 L2228.0,528.0 L2228.0,120.0 L2239.0,120.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="2231.0" y="328.0" paint-order="stroke" stroke="#fff" stroke-width="3">최종 견적</text><path d="M2310.0,177.0 L2310.0,199.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2310.0,313.0 L2310.0,743.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2381.0,800.0 L2392.0,800.0 L2392.0,664.0 L2403.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2381.0,800.0 L2567.0,800.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="2462.0" y="795.0" paint-order="stroke" stroke="#fff" stroke-width="3">수주 시</text><path d="M2638.0,857.0 L2638.0,879.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/></svg><div class="bx" data-s="01" style="left:107.0px;top:63.0px;width:142px;height:114px;background:#fdf3e1"><b><span class="no">1-1</span>RFQ 메일</b><span class="s">대표메일 · 입찰안내서·현설 첨부</span></div><div class="bx" data-s="01" style="left:107.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">1-2</span>메일 필터링·분석</b><span class="s">RFQ 판별·요약, 첨부 추출</span></div><div class="bx" data-s="01" style="left:271.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">1-3</span>수신 자료 정리</b><span class="s">날짜·메일 건별로 메일 원문·첨부 정리</span></div><div class="bx" data-s="01" style="left:435.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">1-4</span>자료 확인·등록</b><span class="s">받은 RFQ는 모두 등록 · 담당·결재선 지정</span></div><div class="bx" data-s="01" style="left:599.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">1-5</span>견적요청리뷰ID 발급</b><span class="s">프로젝트 생성 · 중복 후보 표시</span></div><div class="bx" data-s="01" style="left:599.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">1-6</span>프로젝트 데이터 이동</b><span class="s">리뷰ID 기준으로 수신 자료를 문서함으로</span></div><div class="hlt" style="left:763.0px;top:590.0px">초기 체크리스트</div><div class="bx hl" data-s="02" style="left:763.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">2-1</span>초기 분석</b><span class="s">초기 체크리스트 · 규모·지역·공기·큰 리스크, 예상 금액</span></div><div class="bx" data-s="02" style="left:763.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">2-2</span>분석 검토</b><span class="s">부족하면 → AI 재분석 · 초기 검토 보고서(가칭) 상신</span></div><div class="bx" data-s="02" style="left:927.0px;top:335.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">2-3</span>보고 검토</b><span class="s">의견 작성</span></div><div class="bx" data-s="02" style="left:927.0px;top:471.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">2-4</span>보고 (10억 이상)</b><span class="s">예상 금액 10억 이상 건만</span></div><div class="hlt" style="left:1091.0px;top:590.0px">세부 체크리스트</div><div class="bx hl" data-s="03" style="left:1091.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">3-1</span>세부 분석</b><span class="s">산출·견적 조건 추출, 문서 변경 시 다시 분석</span></div><div class="bx" data-s="03" style="left:1255.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">3-2</span>단가·기준 DB</b><span class="s">물가 정보·자재톡 단가 (AVL 없는 건)</span></div><div class="bx" data-s="03" style="left:1255.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">3-3</span>협력업체 견적</b><span class="s">내부 벤더사 목록·AVL로 업체 확인 → 받은 견적 입력</span></div><div class="hlt" style="left:1419.0px;top:590.0px">세부 체크리스트</div><div class="bx hl" data-s="03" style="left:1419.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">3-4</span>물량·원가 산출</b><span class="s">도면·BM 분석·원가</span></div><div class="bx" data-s="04" style="left:1583.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">4-1</span>산출 검토·견적서 작성</b><span class="s">조정 이력 · Rev.0, 필요하면 → AI 재산출</span></div><div class="bx" data-s="04" style="left:1583.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">4-2</span>견적서 요약</b><span class="s">임원·대표 검토용 한 장</span></div><div class="bx" data-s="04" style="left:1747.0px;top:335.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">4-3</span>견적 검토</b><span class="s">마진·리스크 · 반려 → 영업 재작성</span></div><div class="bx" data-s="04" style="left:1747.0px;top:471.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">4-4</span>견적 최종 승인</b><span class="s">10억 이상: 수주전략회의</span></div><div class="bx" data-s="05" style="left:1911.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">5-1</span>제출·기술평가 대응</b><span class="s">견적 제출, 회의록·수용 목록</span></div><div class="bx" data-s="05" style="left:1911.0px;top:63.0px;width:142px;height:114px;background:#fdf3e1"><b><span class="no">5-2</span>기술평가 (TBE)</b><span class="s">질의 → 영업, 통과/탈락 판정</span></div><div class="bx" data-s="05" style="left:1911.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">5-3</span>기술평가 회의록</b><span class="s">Rev 연동·인덱스</span></div><div class="bx" data-s="06" style="left:2075.0px;top:63.0px;width:142px;height:114px;background:#fdf3e1"><b><span class="no">6-1</span>가격 협상 요청</b><span class="s">NEGO</span></div><div class="bx" data-s="06" style="left:2075.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">6-2</span>협상 대응</b><span class="s">Rev 갱신·최종 견적, 가격 변경 시 임원 → 대표</span></div><div class="bx" data-s="06" style="left:2075.0px;top:335.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">6-3</span>협상가 검토</b><span class="s"></span></div><div class="bx" data-s="06" style="left:2075.0px;top:471.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">6-4</span>협상가 승인</b><span class="s">승인 / 반려 → 영업</span></div><div class="bx" data-s="06" style="left:2075.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">6-5</span>협상 Rev 이력</b><span class="s">가격 흐름 기록</span></div><div class="bx" data-s="07" style="left:2239.0px;top:63.0px;width:142px;height:114px;background:#fdf3e1"><b><span class="no">7-1</span>수주 결과 통보</b><span class="s">수주통보서 · 실주 · 유찰</span></div><div class="bx" data-s="07" style="left:2239.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">7-2</span>수주 결과 입력</b><span class="s">수주 시 통보서·계약서 등록</span></div><div class="bx" data-s="07" style="left:2239.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">7-3</span>결과 저장</b><span class="s">결과·수주 문서</span></div><div class="bx" data-s="07" style="left:2403.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">7-4</span>결과 분석</b><span class="s">성공·실패, 문제점 → 다음 견적 참고</span></div><div class="bx" data-s="08" style="left:2567.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">8-1</span>인계 패키지 생성</b><span class="s">견적·확약·수주 문서</span></div><div class="bx" data-s="08" style="left:2567.0px;top:879.0px;width:142px;height:114px;background:#f0f2f5"><b><span class="no">8-2</span>실행예산 편성</b><span class="s">다음 단계 (견적 AI 범위 밖)</span></div></div></div>
+</section>
+<section class="pg" id="kinds">
+  <h2>1. 공사 종류</h2>
+  <div class="box gray"><ul style="margin:0"><li>견적하시는 공사에 어떤 종류가 있는지 작성</li><li>여기 적은 이름은 체크리스트의 '해당 공사 종류' 칸에서 고를 수 있음</li></ul></div>
+  <table class="cl" data-key="kinds"><thead><tr><th>번호</th><th style="width:34%">공사 종류</th><th>어떤 공사인지 (간단히)</th><th></th></tr></thead><tbody></tbody></table><div class="btns"><button type="button" onclick="addRow('kinds')">+ 줄 추가</button></div>
+</section>
+<section class="pg" id="init">
+  <h2>2. 초기 체크리스트</h2>
+  <div class="box gray"><ul style="margin:0"><li>문서를 처음 받아 볼 때 가장 먼저 확인하는 것</li><li>쓰이는 곳: 02 초기 분석</li><li>해당 공사 종류: 특정 공사에서만 확인하는 항목이면 선택 (여러 개 가능). 모든 공사면 그대로 두기</li></ul></div>
+  <table class="cl" data-key="init"><thead><tr><th>번호</th><th>확인하는 내용</th><th style="width:24%">어느 문서에서 보는지</th><th style="width:18%">해당 공사 종류</th><th></th></tr></thead><tbody></tbody></table><div class="btns"><button type="button" onclick="addRow('init')">+ 줄 추가</button></div>
+</section>
+<section class="pg" id="detail">
+  <h2>3. 세부 체크리스트</h2>
+  <div class="box gray"><ul style="margin:0"><li>견적을 낼 때 세부적으로 확인하는 것</li><li>BM이나 도면에 없어서 따로 챙겨 넣는 범위도 함께 작성</li><li>쓰이는 곳: 03 세부 분석, 물량·원가 산출</li><li>해당 공사 종류: 특정 공사에서만 확인하는 항목이면 선택 (여러 개 가능). 모든 공사면 그대로 두기</li></ul></div>
+  <table class="cl" data-key="detail"><thead><tr><th>번호</th><th>확인하는 내용</th><th style="width:24%">어느 문서에서 보는지</th><th style="width:18%">해당 공사 종류</th><th></th></tr></thead><tbody></tbody></table><div class="btns"><button type="button" onclick="addRow('detail')">+ 줄 추가</button></div>
+</section>
+<section class="pg" id="send">
+  <h2>4. 회신</h2>
+  <div class="box gray"><ul style="margin:0"><li>작성자 성함을 적고 엑셀 파일로 저장한 뒤 메일로 회신</li><li>파일 첨부가 어려우면 내용 복사 후 메일 본문에 붙여 넣기</li></ul></div>
+  <p><b>작성자</b> <input class="who" id="writer" placeholder="성함" oninput="save()"></p>
+  <div class="btns"><button type="button" class="pri" onclick="download()">엑셀 파일로 저장</button><button type="button" onclick="copyText()">내용 복사 (메일에 붙여넣기)</button></div>
+</section>
+</main>
+</div>
+<script>
+const KEY='quoteai-checklist-v2';
+const COLS={kinds:['공사 종류','어떤 공사인지'],init:['확인하는 내용','어느 문서에서 보는지','해당 공사 종류'],detail:['확인하는 내용','어느 문서에서 보는지','해당 공사 종류']};
+const MIN={kinds:5,init:15,detail:15};
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function rowHtml(k,n,v){let h='<tr><td class="n">'+n+'</td>';COLS[k].forEach((c,i)=>{const x=v[i]||'';
+    h+=(c==='해당 공사 종류')?'<td><details class="ms" data-v="'+esc(x)+'"><summary></summary><div class="opts"></div></details></td>':'<td><textarea oninput="save()">'+esc(x)+'</textarea></td>';});
+  return h+'<td class="d"><button title="줄 삭제" onclick="delRow(this)">×</button></td></tr>';}
+function renum(tb){[...tb.rows].forEach((r,i)=>r.cells[0].textContent=i+1);}
+function addRow(k,v){const tb=document.querySelector('table[data-key="'+k+'"] tbody');tb.insertAdjacentHTML('beforeend',rowHtml(k,tb.rows.length+1,v||[]));renderKinds(true);}
+function delRow(btn){const tb=btn.closest('tbody');btn.closest('tr').remove();renum(tb);save();}
+function collect(){const d={who:document.getElementById('writer').value};
+  document.querySelectorAll('table.cl').forEach(t=>{const k=t.dataset.key;d[k]=[...t.tBodies[0].rows].map(r=>COLS[k].map((c,i)=>{const el=r.cells[i+1].firstChild;return el.tagName==='DETAILS'?(el.dataset.v||''):el.value;}));});return d;}
+function filled(r){return r.some(x=>(x||'').trim());}
+let KL=null;
+function kindNames(){return [...document.querySelectorAll('table[data-key="kinds"] tbody tr')].map(r=>r.cells[1].firstChild.value.trim()).filter(Boolean);}
+function sel(dt){return (dt.dataset.v||'').split(',').map(x=>x.trim()).filter(Boolean);}
+function paint(dt){const v=sel(dt);dt.querySelector('summary').textContent=v.length?v.join(', '):'모든 공사';dt.classList.toggle('on',v.length>0);}
+function renderKinds(force){const names=kindNames();const key=names.join('');if(!force&&key===KL)return;KL=key;
+  document.querySelectorAll('details.ms').forEach(dt=>{const v=sel(dt);const all=names.concat(v.filter(x=>!names.includes(x)));
+    dt.querySelector('.opts').innerHTML=all.length?all.map(n=>'<label><input type="checkbox" value="'+esc(n)+'"'+(v.includes(n)?' checked':'')+'> '+esc(n)+'</label>').join('')+'<p class="hint">하나도 고르지 않으면 모든 공사</p>':'<p class="hint">먼저 위 “공사 종류” 표에 공사 종류를 적어 주세요</p>';
+    paint(dt);});}
+document.addEventListener('change',e=>{const dt=e.target.closest&&e.target.closest('details.ms');if(!dt)return;
+  dt.dataset.v=[...dt.querySelectorAll('input:checked')].map(i=>i.value).join(', ');paint(dt);save();});
+document.addEventListener('click',e=>{document.querySelectorAll('details.ms[open]').forEach(dt=>{if(!dt.contains(e.target))dt.removeAttribute('open');});});
+function save(){const d=collect();renderKinds(false);try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){return;}document.getElementById('saved').textContent='자동 저장됨 '+new Date().toLocaleTimeString();}
+function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  document.getElementById('writer').value=d.who||'';
+  Object.keys(COLS).forEach(k=>{const rows=(d[k]&&d[k].length)?d[k]:[];rows.forEach(r=>addRow(k,r));for(let i=rows.length;i<MIN[k];i++)addRow(k,[]);});renderKinds(true);}
+const NAMES=[['kinds','공사 종류'],['init','초기 체크리스트'],['detail','세부 체크리스트']];
+function asText(){const d=collect();let s='공사 견적 AI 체크리스트 회신\n작성자: '+d.who+'\n';
+  NAMES.forEach(([k,n])=>{s+='\n['+n+']\n';let i=0;d[k].forEach(r=>{if(!filled(r))return;i++;
+    s+=i+'. '+r[0].trim()+(k==='kinds'?(r[1].trim()?' — '+r[1].trim():''):((r[1].trim()?'  (문서: '+r[1].trim()+')':'')+(r[2].trim()?'  (공사 종류: '+r[2].trim()+')':'')))+'\n';});if(!i)s+='(없음)\n';});return s;}
+function xesc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function cell(ref,v,st){return '<c r="'+ref+'" t="inlineStr"'+(st?' s="'+st+'"':'')+'><is><t xml:space="preserve">'+xesc(v)+'</t></is></c>';}
+function colL(i){return 'ABCDEFG'[i];}
+function sheetXml(k,title,who,rows){const cols=COLS[k];const W=k==='kinds'?[7,30,60]:[7,60,30,22];
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+W.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>';
+  x+='<row r="1">'+cell('A1',title,1)+'</row><row r="2">'+cell('A2','작성자: '+who,0)+'</row>';
+  x+='<row r="3">'+cell('A3','번호',2)+cols.map((c,i)=>cell(colL(i+1)+'3',c,2)).join('')+'</row>';
+  let i=0;rows.forEach(r=>{if(!filled(r))return;i++;const n=i+3;x+='<row r="'+n+'"><c r="A'+n+'" s="4"><v>'+i+'</v></c>'+cols.map((c,j)=>cell(colL(j+1)+n,(r[j]||'').trim(),3)).join('')+'</row>';});
+  return x+'</sheetData></worksheet>';}
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  files.forEach(([name,text])=>{const nb=enc.encode(name),db=enc.encode(text),c=crc32(db);
+    const lh=[...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)];
+    parts.push(new Uint8Array(lh),nb,db);
+    cen.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+db.length;});
+  const cs=cen.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function xlsxFiles(){const d=collect();const F='맑은 고딕';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="'+F+'"/></font><font><b/><sz val="12"/><name val="'+F+'"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="'+F+'"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBFC5CF"/></left><right style="thin"><color rgb="FFBFC5CF"/></right><top style="thin"><color rgb="FFBFC5CF"/></top><bottom style="thin"><color rgb="FFBFC5CF"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf fontId="0"/><xf fontId="1" applyFont="1"/><xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fontId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf></cellXfs></styleSheet>';
+  return [['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+   ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+   ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="공사 종류" sheetId="1" r:id="rId1"/><sheet name="초기 체크리스트" sheetId="2" r:id="rId2"/><sheet name="세부 체크리스트" sheetId="3" r:id="rId3"/></sheets></workbook>'],
+   ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+   ['xl/styles.xml',styles],
+   ['xl/worksheets/sheet1.xml',sheetXml('kinds','공사 종류 — 견적하시는 공사에 어떤 종류가 있는지',d.who,d.kinds)],
+   ['xl/worksheets/sheet2.xml',sheetXml('init','초기 체크리스트 — 문서를 처음 받아 볼 때 가장 먼저 확인하시는 것',d.who,d.init)],
+   ['xl/worksheets/sheet3.xml',sheetXml('detail','세부 체크리스트 — 견적을 낼 때 세부적으로 파악하셔야 하는 것',d.who,d.detail)]];}
+async function download(){const d=collect();const who=(d.who||'').trim().replace(/[\/:*?"<>|]/g,'')||'작성자';const name='견적 체크리스트 회신_'+who+'.xlsx';const blob=zip(xlsxFiles());
+  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});const w=await h.createWritable();await w.write(blob);await w.close();document.getElementById('saved').textContent='저장했습니다: '+h.name;return;}catch(e){if(e.name==='AbortError')return;}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  document.getElementById('saved').textContent='내려받았습니다: '+name;}
+function copyText(){navigator.clipboard.writeText(asText()).then(()=>{document.getElementById('saved').textContent='복사했습니다. 메일에 붙여 넣어 주세요';});}
+load();
+</script>
+<script>
+(function(){
+  var P=[].slice.call(document.querySelectorAll('.pg')),B=[].slice.call(document.querySelectorAll('.go')),cur=0,big=false;
+  function fit(){var w=document.querySelector('.lf-wrap'),f=document.querySelector('.lf');if(w.clientWidth)f.style.zoom=big?1:Math.min(1,(w.clientWidth-2)/2730);}
+  function open(i){cur=i;P.forEach(function(p,k){p.hidden=k!==i});B.forEach(function(b,k){b.classList.toggle('on',k===i)});
+    document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===P.length-1;window.scrollTo(0,0);fit();}
+  B.forEach(function(b,k){b.addEventListener('click',function(){open(k)})});
+  document.getElementById('prev').addEventListener('click',function(){open(cur-1)});
+  document.getElementById('next').addEventListener('click',function(){open(cur+1)});
+  document.getElementById('zoom').addEventListener('click',function(){big=!big;this.textContent=big?'전체 보기':'크게 보기';fit()});
+  [].forEach.call(document.querySelectorAll('.lf .bx.hl'),function(b){b.tabIndex=0;b.setAttribute('role','button');var i=b.dataset.s==='02'?2:3;
+    b.addEventListener('click',function(){open(i)});b.addEventListener('keydown',function(e){if(e.key==='Enter')open(i)});});
+  window.addEventListener('resize',fit);open(0);
+})();
+</script>
+</body>
+</html>

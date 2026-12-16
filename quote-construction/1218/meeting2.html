@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공사 견적 AI 실무자 회의2</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --sub:#5b6476; --line:#e3e6ec;
+    --blue:#2457c5; --blue-bg:#eaf0fc; --green:#1f7a4d; --green-bg:#e6f4ec;
+    --amber:#9a6200; --amber-bg:#fdf3e1; --red:#b3261e; --red-bg:#fbeaea; --gray-bg:#f0f2f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  .wrap{display:grid;grid-template-columns:240px 1fr;max-width:1280px;margin:0 auto}
+  nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);background:#fbfbfc}
+  nav .t{font-weight:700;font-size:14px;margin-bottom:12px}
+  nav a{display:block;color:var(--sub);text-decoration:none;font-size:13.5px;padding:5px 8px;border-radius:6px}
+  nav a:hover{background:var(--gray-bg);color:var(--ink)}
+  main{padding:32px 44px 80px}
+  header h1{font-size:26px;margin:0 0 6px}
+  header .meta{color:var(--sub);font-size:13.5px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 28px;margin:22px 0}
+  h2{font-size:20px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  h3{font-size:16px;margin:22px 0 8px}
+  h4{font-size:14.5px;margin:16px 0 6px;color:var(--sub)}
+  ul{margin:6px 0 10px;padding-left:20px} li{margin:2px 0}
+  table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--gray-bg);font-weight:600;white-space:nowrap}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:4px;white-space:nowrap}
+  .ok{background:var(--green-bg);color:var(--green)}
+  .pr{background:var(--blue-bg);color:var(--blue)}
+  .q{background:var(--amber-bg);color:var(--amber)}
+  .warn{background:var(--red-bg);color:var(--red)}
+  .us{background:#efe9fb;color:#5b3aa8}
+  .src{color:var(--sub);font-size:12.5px}
+  .box{border-radius:10px;padding:14px 18px;margin:12px 0}
+  .box.blue{background:var(--blue-bg)} .box.amber{background:var(--amber-bg)} .box.red{background:var(--red-bg)} .box.gray{background:var(--gray-bg)}
+  .box b.h{display:block;margin-bottom:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0 6px}
+  .kpi div{background:var(--gray-bg);border-radius:10px;padding:12px;text-align:center}
+  .kpi b{display:block;font-size:20px} .kpi span{font-size:12.5px;color:var(--sub)}
+  .bar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:8px 0 4px;font-size:12px;color:#fff}
+  .bar div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  details{border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:8px 0;background:#fcfcfd}
+  details summary{cursor:pointer;font-weight:600;padding:4px 0}
+  .tree{font-family:Consolas,"D2Coding",monospace;background:var(--gray-bg);border-radius:8px;padding:12px 16px;font-size:13.5px;line-height:1.7;white-space:pre}
+  media print{nav{display:none}.wrap{display:block}section{break-inside:avoid}}
+  media (max-width:900px){.wrap{display:block}nav{display:none}main{padding:20px}.grid2,.kpi{grid-template-columns:1fr}}
+  .rv{border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;background:#fff}
+  .rv h3{margin-top:0}
+  .st{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-left:6px}
+  .st.done{background:var(--green-bg);color:var(--green)} .st.ing{background:var(--amber-bg);color:var(--amber)}
+  .qd{background:var(--gray-bg);border-radius:8px;padding:8px 12px;font-size:14px;margin:6px 0 10px}
+  .flow{font-family:Consolas,"D2Coding",monospace;background:var(--gray-bg);border-radius:8px;padding:10px 14px;font-size:13.5px;white-space:pre-wrap}
+
+  .stg{border-top:3px solid var(--blue)}
+  .stg h2 .no{color:var(--blue);margin-right:6px}
+  .pend{background:var(--gray-bg);border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--sub);margin:8px 0}
+
+  .stage{border-left:4px solid var(--blue);padding:4px 0 4px 16px;margin:18px 0}
+  .say{background:var(--blue-bg);border-radius:8px;padding:10px 14px;margin:8px 0}
+  .ask{background:var(--amber-bg);border-radius:8px;padding:10px 14px;margin:8px 0}
+  .ans{border:1px dashed #b8bfcc;border-radius:8px;min-height:70px;padding:8px 12px;margin:6px 0 14px;color:var(--sub);font-size:13px}
+  .flow8{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+  .flow8 div{background:var(--gray-bg);border-radius:8px;padding:10px;font-size:13.5px}
+  .flow8 b{display:block;color:var(--blue)}
+
+  main{min-width:0}
+  .lf-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .lf{position:relative;font-size:12px}
+  .lf .band{position:absolute;top:0;bottom:0}
+  .lf .band.odd{background:#f7f8fa}
+  .lf .sh{position:absolute;top:0;height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:15px}
+  .lf .sh .n{color:var(--blue)}
+  .lf .sh small{font-weight:400;color:var(--sub);font-size:12.5px}
+  .lf .ln{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+  .lf .ll{position:absolute;left:0;width:90px;padding:6px 8px;font-weight:700;font-size:14.5px;background:rgba(255,255,255,.85)}
+  .lf .ll small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+  .lf .bx{position:absolute;border:1px solid #c9ced8;border-radius:8px;padding:5px 7px;line-height:1.38;box-sizing:border-box;overflow:hidden;z-index:2}
+  .lf .bx b{display:block;font-size:14px}
+  .lf .bx .no{color:var(--sub);font-size:12px;margin-right:3px;font-weight:400}
+  .lf .bx span.s{font-size:12.5px;color:#3b4252}
+  .lf .bx.chg{outline:2px solid #e07b00;outline-offset:-1px}
+  .lf svg{position:absolute;left:0;top:0;z-index:1}
+  .lf svg text{font-size:12.5px;fill:#5b6476}
+  .ag{display:grid;grid-template-columns:90px repeat(8,minmax(130px,1fr));gap:4px;overflow-x:auto;font-size:12px}
+  .ag .h{background:var(--gray-bg);border-radius:6px;padding:6px;font-weight:700;text-align:center}
+  .ag .h .n{color:var(--blue);display:block}
+  .ag .a{font-weight:700;padding:6px;border-radius:6px;background:var(--gray-bg)}
+  .ag .c{border:1px dashed var(--line);border-radius:6px;padding:4px;min-height:36px}
+  .ag .k{border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin-bottom:4px;line-height:1.4}
+  .ag .k.chg{outline:2px solid #e07b00;outline-offset:-1px}
+  .ag .k .no{color:var(--sub);font-size:11px;margin-right:3px}
+  .lf .bx.hl{outline:3px solid #2457c5;outline-offset:1px}
+  .lf .hlt{position:absolute;z-index:3;background:#2457c5;color:#fff;font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px}
+  .chgkey{display:inline-block;width:14px;height:10px;outline:2px solid #e07b00;border-radius:3px;margin:0 4px -1px 0}
+</style>
+<style>
+  .wrap{display:block;max-width:none;margin:0}
+  main{padding:20px 28px 60px}
+  header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  header h1{font-size:22px;margin:0}
+  section{margin:14px 0;padding:20px 24px}
+  .tabs{display:flex;gap:6px;margin:14px 0 0;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 16px}
+  button:hover{background:var(--gray-bg)}
+  button:focus-visible,[data-s].act:focus-visible{outline:3px solid #7aa0f0;outline-offset:1px}
+  button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+  button:disabled{opacity:.4;cursor:default}
+  .hint{color:var(--blue);font-weight:600;margin:6px 0}
+  .fbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .lf [data-s]:not(.act){opacity:.62}
+  .lf .sh.act{color:var(--blue);border-bottom:3px solid var(--blue);cursor:pointer}
+  .lf .bx.act{border-color:#8eabe8;cursor:pointer}
+  .lf .act:hover,.ag .h.act:hover{box-shadow:0 0 0 3px #b9cdf7}
+  .lf .bx.cur{box-shadow:0 0 0 3px var(--blue)}
+  .ag{grid-template-columns:90px repeat(8,minmax(120px,1fr))}
+  .ag .h.act{cursor:pointer;color:var(--blue)}
+  #detail{scroll-margin-top:0;min-height:100vh;padding-top:1px}
+  .bar2{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .bar2 .sp{flex:1}
+  .work{background:var(--green-bg);border-radius:8px;padding:10px 14px;margin:8px 0}
+  .need{border:2px solid #8eabe8;border-radius:8px;padding:10px 14px;margin:8px 0;background:#fff}
+  .say b.h,.ask b.h,.work b.h{display:block;margin-bottom:4px}
+  .scr section{font-size:16px}
+  .scr section .src{font-size:13.5px}
+  [hidden]{display:none!important}
+  @page{size:A3 landscape;margin:10mm}
+  @media print{
+    .tabs,.bar2,.hint,.zoombtn{display:none!important}
+    [hidden]{display:block!important}
+    .lf{zoom:.5!important} .lf-wrap{overflow:visible}
+    .lf [data-s]{opacity:1!important}
+    #detail{min-height:0} section{break-inside:avoid} .scr.long section{break-inside:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+<header><h1>공사 견적 AI 실무자 회의2</h1><div class="meta">지원 담당 · 초안</div></header>
+<div class="tabs"><button type="button" data-p="p-flow">견적 흐름도</button><button type="button" data-p="p-actor">액터별 흐름</button></div>
+<div class="pane" id="p-flow"><section>
+  <h2>견적 AI 흐름</h2>
+  <p>범위: RFQ 접수부터 실행예산 인계까지 8단계</p>
+  <div class="ask"><b>확인 질문</b>: 이 흐름대로 견적이 진행되는 것이 맞나요?</div>
+  <div class="fbar"><p class="hint">파란 제목의 단계나 박스를 누르면 아래에 내용이 열림</p><button type="button" class="zoombtn" id="zoom">크게 보기</button></div>
+  <div class="lf-wrap"><div class="lf" style="width:2730px;height:1004px"><div class="band" style="left:96px;width:656px"></div><div class="sh" data-s="01" style="left:96px;width:656px"><span><span class="n">01</span> RFQ 접수·등록</span></div><div class="band odd" style="left:752px;width:328px"></div><div class="sh" data-s="02" style="left:752px;width:328px"><span><span class="n">02</span> 초기 분석</span><small>초기 체크리스트</small></div><div class="band" style="left:1080px;width:492px"></div><div class="sh" data-s="03" style="left:1080px;width:492px"><span><span class="n">03</span> 세부 분석·물량·원가</span><small>세부 체크리스트</small></div><div class="band odd" style="left:1572px;width:328px"></div><div class="sh" data-s="04" style="left:1572px;width:328px"><span><span class="n">04</span> 견적서·승인</span></div><div class="band" style="left:1900px;width:164px"></div><div class="sh" data-s="05" style="left:1900px;width:164px"><span><span class="n">05</span> 제출·기술평가</span><small>해당 시</small></div><div class="band odd" style="left:2064px;width:164px"></div><div class="sh" data-s="06" style="left:2064px;width:164px"><span><span class="n">06</span> 가격 협상·최종 견적</span></div><div class="band" style="left:2228px;width:328px"></div><div class="sh" data-s="07" style="left:2228px;width:328px"><span><span class="n">07</span> 수주 결과</span></div><div class="band odd" style="left:2556px;width:164px"></div><div class="sh" data-s="08" style="left:2556px;width:164px"><span><span class="n">08</span> 실행예산 인계</span></div><div class="ln" style="top:52px"></div><div class="ll" style="top:52px;color:#8a5a00">발주처<small>외부</small></div><div class="ln" style="top:188px"></div><div class="ll" style="top:188px;color:#1d2330">영업<small>견적 담당·지원 담당</small></div><div class="ln" style="top:324px"></div><div class="ll" style="top:324px;color:#1d2330">영업임원<small>1차 검토</small></div><div class="ln" style="top:460px"></div><div class="ll" style="top:460px;color:#1d2330">대표<small>최종 승인</small></div><div class="ln" style="top:596px"></div><div class="ll" style="top:596px;color:#5b3aa8">AI<small>분석·초안</small></div><div class="ln" style="top:732px"></div><div class="ll" style="top:732px;color:#2457c5">시스템<small>등록·저장·이력</small></div><div class="ln" style="top:868px"></div><div class="ll" style="top:868px;color:#5b6476">실행예산<small>다음 단계</small></div><svg width="2730" height="1004"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6476"/></marker></defs><path d="M178.0,177.0 L178.0,607.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M249.0,664.0 L271.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M413.0,664.0 L424.0,664.0 L424.0,256.0 L435.0,256.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="427.0" y="464.0" paint-order="stroke" stroke="#fff" stroke-width="3">확인 요청</text><path d="M577.0,256.0 L588.0,256.0 L588.0,800.0 L599.0,800.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="591.0" y="532.0" paint-order="stroke" stroke="#fff" stroke-width="3">등록</text><path d="M670.0,743.0 L670.0,721.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M741.0,664.0 L763.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M834.0,607.0 L834.0,313.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="838.0" y="464.0" paint-order="stroke" stroke="#fff" stroke-width="3">분석 결과</text><path d="M905.0,256.0 L916.0,256.0 L916.0,392.0 L927.0,392.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="919.0" y="328.0" paint-order="stroke" stroke="#fff" stroke-width="3">보고서</text><path d="M998.0,449.0 L998.0,471.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1002.0" y="464.0" paint-order="stroke" stroke="#fff" stroke-width="3">10억 이상</text><path d="M1069.0,392.0 L1080.0,392.0 L1080.0,664.0 L1091.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1083.0" y="532.0" paint-order="stroke" stroke="#fff" stroke-width="3">진행</text><path d="M1069.0,528.0 L1080.0,528.0 L1080.0,664.0 L1091.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1233.0,664.0 L1244.0,664.0 L1244.0,256.0 L1255.0,256.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1233.0,664.0 L1419.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1397.0,800.0 L1408.0,800.0 L1408.0,664.0 L1419.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1411.0" y="736.0" paint-order="stroke" stroke="#fff" stroke-width="3">단가</text><path d="M1397.0,256.0 L1408.0,256.0 L1408.0,664.0 L1419.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1411.0" y="464.0" paint-order="stroke" stroke="#fff" stroke-width="3">단가</text><path d="M1561.0,664.0 L1572.0,664.0 L1572.0,256.0 L1583.0,256.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1654.0,313.0 L1654.0,607.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1725.0,664.0 L1736.0,664.0 L1736.0,392.0 L1747.0,392.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1818.0,449.0 L1818.0,471.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M1889.0,528.0 L1900.0,528.0 L1900.0,256.0 L1911.0,256.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1903.0" y="396.0" paint-order="stroke" stroke="#fff" stroke-width="3">승인</text><path d="M1982.0,199.0 L1982.0,177.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="1986.0" y="192.0" paint-order="stroke" stroke="#fff" stroke-width="3">제출</text><path d="M1982.0,313.0 L1982.0,743.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2053.0,120.0 L2075.0,120.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2146.0,177.0 L2146.0,199.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2146.0,313.0 L2146.0,335.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2146.0,449.0 L2146.0,471.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2217.0,256.0 L2225.0,256.0 L2225.0,800.0 L2217.0,800.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2217.0,528.0 L2228.0,528.0 L2228.0,120.0 L2239.0,120.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="2231.0" y="328.0" paint-order="stroke" stroke="#fff" stroke-width="3">최종 견적</text><path d="M2310.0,177.0 L2310.0,199.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2310.0,313.0 L2310.0,743.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2381.0,800.0 L2392.0,800.0 L2392.0,664.0 L2403.0,664.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><path d="M2381.0,800.0 L2567.0,800.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/><text x="2462.0" y="795.0" paint-order="stroke" stroke="#fff" stroke-width="3">수주 시</text><path d="M2638.0,857.0 L2638.0,879.0" fill="none" stroke="#5b6476" stroke-width="1.4" marker-end="url(#ah)"/></svg><div class="bx" data-s="01" style="left:107.0px;top:63.0px;width:142px;height:114px;background:#fdf3e1"><b><span class="no">1-1</span>RFQ 메일</b><span class="s">대표메일 · 입찰안내서·현설 첨부</span></div><div class="bx" data-s="01" style="left:107.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">1-2</span>메일 필터링·분석</b><span class="s">RFQ 판별·요약, 첨부 추출</span></div><div class="bx" data-s="01" style="left:271.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">1-3</span>수신 자료 정리</b><span class="s">날짜·메일 건별로 메일 원문·첨부 정리</span></div><div class="bx" data-s="01" style="left:435.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">1-4</span>자료 확인·등록</b><span class="s">받은 RFQ는 모두 등록 · 담당·결재선 지정</span></div><div class="bx" data-s="01" style="left:599.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">1-5</span>견적요청리뷰ID 발급</b><span class="s">프로젝트 생성 · 중복 후보 표시</span></div><div class="bx" data-s="01" style="left:599.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">1-6</span>프로젝트 데이터 이동</b><span class="s">리뷰ID 기준으로 수신 자료를 문서함으로</span></div><div class="bx" data-s="02" style="left:763.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">2-1</span>초기 분석</b><span class="s">초기 체크리스트 · 규모·지역·공기·큰 리스크, 예상 금액</span></div><div class="bx" data-s="02" style="left:763.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">2-2</span>분석 검토</b><span class="s">부족하면 → AI 재분석 · 초기 검토 보고서(가칭) 상신</span></div><div class="bx" data-s="02" style="left:927.0px;top:335.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">2-3</span>보고 검토</b><span class="s">의견 작성</span></div><div class="bx" data-s="02" style="left:927.0px;top:471.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">2-4</span>보고 (10억 이상)</b><span class="s">예상 금액 10억 이상 건만</span></div><div class="bx" data-s="03" style="left:1091.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">3-1</span>세부 분석</b><span class="s">산출·견적 조건 추출, 문서 변경 시 다시 분석</span></div><div class="bx" data-s="03" style="left:1255.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">3-2</span>단가·기준 DB</b><span class="s">물가 정보·자재톡 단가 (AVL 없는 건)</span></div><div class="bx" data-s="03" style="left:1255.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">3-3</span>협력업체 견적</b><span class="s">내부 벤더사 목록·AVL로 업체 확인 → 받은 견적 입력</span></div><div class="bx" data-s="03" style="left:1419.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">3-4</span>물량·원가 산출</b><span class="s">도면·BM 분석·원가</span></div><div class="bx" data-s="04" style="left:1583.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">4-1</span>산출 검토·견적서 작성</b><span class="s">조정 이력 · Rev.0, 필요하면 → AI 재산출</span></div><div class="bx" data-s="04" style="left:1583.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">4-2</span>견적서 요약</b><span class="s">임원·대표 검토용 한 장</span></div><div class="bx" data-s="04" style="left:1747.0px;top:335.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">4-3</span>견적 검토</b><span class="s">마진·리스크 · 반려 → 영업 재작성</span></div><div class="bx" data-s="04" style="left:1747.0px;top:471.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">4-4</span>견적 최종 승인</b><span class="s">10억 이상: 수주전략회의</span></div><div class="bx" data-s="05" style="left:1911.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">5-1</span>제출·기술평가 대응</b><span class="s">견적 제출, 회의록·수용 목록</span></div><div class="bx" data-s="05" style="left:1911.0px;top:63.0px;width:142px;height:114px;background:#fdf3e1"><b><span class="no">5-2</span>기술평가 (TBE)</b><span class="s">질의 → 영업, 통과/탈락 판정</span></div><div class="bx" data-s="05" style="left:1911.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">5-3</span>기술평가 회의록</b><span class="s">Rev 연동·인덱스</span></div><div class="bx" data-s="06" style="left:2075.0px;top:63.0px;width:142px;height:114px;background:#fdf3e1"><b><span class="no">6-1</span>가격 협상 요청</b><span class="s">NEGO</span></div><div class="bx" data-s="06" style="left:2075.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">6-2</span>협상 대응</b><span class="s">Rev 갱신·최종 견적, 가격 변경 시 임원 → 대표</span></div><div class="bx" data-s="06" style="left:2075.0px;top:335.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">6-3</span>협상가 검토</b><span class="s"></span></div><div class="bx" data-s="06" style="left:2075.0px;top:471.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">6-4</span>협상가 승인</b><span class="s">승인 / 반려 → 영업</span></div><div class="bx" data-s="06" style="left:2075.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">6-5</span>협상 Rev 이력</b><span class="s">가격 흐름 기록</span></div><div class="bx" data-s="07" style="left:2239.0px;top:63.0px;width:142px;height:114px;background:#fdf3e1"><b><span class="no">7-1</span>수주 결과 통보</b><span class="s">수주통보서 · 실주 · 유찰</span></div><div class="bx" data-s="07" style="left:2239.0px;top:199.0px;width:142px;height:114px;background:#ffffff"><b><span class="no">7-2</span>수주 결과 입력</b><span class="s">수주 시 통보서·계약서 등록</span></div><div class="bx" data-s="07" style="left:2239.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">7-3</span>결과 저장</b><span class="s">결과·수주 문서</span></div><div class="bx" data-s="07" style="left:2403.0px;top:607.0px;width:142px;height:114px;background:#efe9fb"><b><span class="no">7-4</span>결과 분석</b><span class="s">성공·실패, 문제점 → 다음 견적 참고</span></div><div class="bx" data-s="08" style="left:2567.0px;top:743.0px;width:142px;height:114px;background:#eaf0fc"><b><span class="no">8-1</span>인계 패키지 생성</b><span class="s">견적·확약·수주 문서</span></div><div class="bx" data-s="08" style="left:2567.0px;top:879.0px;width:142px;height:114px;background:#f0f2f5"><b><span class="no">8-2</span>실행예산 편성</b><span class="s">다음 단계 (견적 AI 범위 밖)</span></div></div></div>
+  <ul class="src">
+    <li>가로줄: 담당 (발주처, 영업, 영업임원, 대표, AI, 시스템)</li>
+    <li>세로 구역: 견적 단계 (01~08)</li>
+    <li>화살표: 진행 순서</li>
+    <li>AI 결과: 항상 담당자가 확인·수정</li>
+  </ul>
+  <p class="src">보라 = AI · 파랑 = 시스템 · 노랑 = 발주처 · 흰색 = 사람 · 화살표 = 일이 넘어가는 순서 · 되돌아가는 흐름은 박스 안에 "→ 목적지"로 적음</p>
+  <ul class="src"><li>받은 RFQ는 모두 등록하고, 견적을 내지 않기로 하면 제출 전 어느 단계에서든 "견적 제출 안 함"으로 마감함</li><li>개정 문서가 오면 어느 단계에서든 반영하고 Rev를 올려 다시 계산함</li></ul>
+</section></div><div class="pane" id="p-actor"><section>
+  <h2>누가 무엇을 하나 (액터별)</h2>
+  <div class="ag"><div class="h">액터 / 단계</div><div class="h" data-s="01"><span class="n">01</span>RFQ 접수·등록</div><div class="h" data-s="02"><span class="n">02</span>초기 분석</div><div class="h" data-s="03"><span class="n">03</span>세부 분석·물량·원가</div><div class="h" data-s="04"><span class="n">04</span>견적서·승인</div><div class="h" data-s="05"><span class="n">05</span>제출·기술평가</div><div class="h" data-s="06"><span class="n">06</span>가격 협상·최종 견적</div><div class="h" data-s="07"><span class="n">07</span>수주 결과</div><div class="h" data-s="08"><span class="n">08</span>실행예산 인계</div><div class="a" style="color:#8a5a00">발주처</div><div class="c" data-s="01"><div class="k" style="background:#fdf3e1"><span class="no">1-1</span>RFQ 메일</div></div><div class="c" data-s="02"></div><div class="c" data-s="03"></div><div class="c" data-s="04"></div><div class="c" data-s="05"><div class="k" style="background:#fdf3e1"><span class="no">5-2</span>기술평가 (TBE)</div></div><div class="c" data-s="06"><div class="k" style="background:#fdf3e1"><span class="no">6-1</span>가격 협상 요청</div></div><div class="c" data-s="07"><div class="k" style="background:#fdf3e1"><span class="no">7-1</span>수주 결과 통보</div></div><div class="c" data-s="08"></div><div class="a" style="color:#1d2330">영업</div><div class="c" data-s="01"><div class="k" style="background:#ffffff"><span class="no">1-4</span>자료 확인·등록</div></div><div class="c" data-s="02"><div class="k" style="background:#ffffff"><span class="no">2-2</span>분석 검토</div></div><div class="c" data-s="03"><div class="k" style="background:#ffffff"><span class="no">3-3</span>협력업체 견적</div></div><div class="c" data-s="04"><div class="k" style="background:#ffffff"><span class="no">4-1</span>산출 검토·견적서 작성</div></div><div class="c" data-s="05"><div class="k" style="background:#ffffff"><span class="no">5-1</span>제출·기술평가 대응</div></div><div class="c" data-s="06"><div class="k" style="background:#ffffff"><span class="no">6-2</span>협상 대응</div></div><div class="c" data-s="07"><div class="k" style="background:#ffffff"><span class="no">7-2</span>수주 결과 입력</div></div><div class="c" data-s="08"></div><div class="a" style="color:#1d2330">영업임원</div><div class="c" data-s="01"></div><div class="c" data-s="02"><div class="k" style="background:#ffffff"><span class="no">2-3</span>보고 검토</div></div><div class="c" data-s="03"></div><div class="c" data-s="04"><div class="k" style="background:#ffffff"><span class="no">4-3</span>견적 검토</div></div><div class="c" data-s="05"></div><div class="c" data-s="06"><div class="k" style="background:#ffffff"><span class="no">6-3</span>협상가 검토</div></div><div class="c" data-s="07"></div><div class="c" data-s="08"></div><div class="a" style="color:#1d2330">대표</div><div class="c" data-s="01"></div><div class="c" data-s="02"><div class="k" style="background:#ffffff"><span class="no">2-4</span>보고 (10억 이상)</div></div><div class="c" data-s="03"></div><div class="c" data-s="04"><div class="k" style="background:#ffffff"><span class="no">4-4</span>견적 최종 승인</div></div><div class="c" data-s="05"></div><div class="c" data-s="06"><div class="k" style="background:#ffffff"><span class="no">6-4</span>협상가 승인</div></div><div class="c" data-s="07"></div><div class="c" data-s="08"></div><div class="a" style="color:#5b3aa8">AI</div><div class="c" data-s="01"><div class="k" style="background:#efe9fb"><span class="no">1-2</span>메일 필터링·분석</div><div class="k" style="background:#efe9fb"><span class="no">1-3</span>수신 자료 정리</div><div class="k" style="background:#efe9fb"><span class="no">1-6</span>프로젝트 데이터 이동</div></div><div class="c" data-s="02"><div class="k" style="background:#efe9fb"><span class="no">2-1</span>초기 분석</div></div><div class="c" data-s="03"><div class="k" style="background:#efe9fb"><span class="no">3-1</span>세부 분석</div><div class="k" style="background:#efe9fb"><span class="no">3-4</span>물량·원가 산출</div></div><div class="c" data-s="04"><div class="k" style="background:#efe9fb"><span class="no">4-2</span>견적서 요약</div></div><div class="c" data-s="05"></div><div class="c" data-s="06"></div><div class="c" data-s="07"><div class="k" style="background:#efe9fb"><span class="no">7-4</span>결과 분석</div></div><div class="c" data-s="08"></div><div class="a" style="color:#2457c5">시스템</div><div class="c" data-s="01"><div class="k" style="background:#eaf0fc"><span class="no">1-5</span>견적요청리뷰ID 발급</div></div><div class="c" data-s="02"></div><div class="c" data-s="03"><div class="k" style="background:#eaf0fc"><span class="no">3-2</span>단가·기준 DB</div></div><div class="c" data-s="04"></div><div class="c" data-s="05"><div class="k" style="background:#eaf0fc"><span class="no">5-3</span>기술평가 회의록</div></div><div class="c" data-s="06"><div class="k" style="background:#eaf0fc"><span class="no">6-5</span>협상 Rev 이력</div></div><div class="c" data-s="07"><div class="k" style="background:#eaf0fc"><span class="no">7-3</span>결과 저장</div></div><div class="c" data-s="08"><div class="k" style="background:#eaf0fc"><span class="no">8-1</span>인계 패키지 생성</div></div><div class="a" style="color:#5b6476">실행예산</div><div class="c" data-s="01"></div><div class="c" data-s="02"></div><div class="c" data-s="03"></div><div class="c" data-s="04"></div><div class="c" data-s="05"></div><div class="c" data-s="06"></div><div class="c" data-s="07"></div><div class="c" data-s="08"><div class="k" style="background:#f0f2f5"><span class="no">8-2</span>실행예산 편성</div></div></div>
+  <p class="src">번호: 흐름도의 단계-순서</p>
+</section></div>
+<div id="detail" hidden>
+<div class="bar2"><button type="button" id="prev">← 이전 단계</button><button type="button" class="go">01 접수·등록</button><button type="button" class="go">04 부가 서류</button><button type="button" class="go">07 결과·대장</button><button type="button" id="next">다음 단계 →</button><span class="sp"></span><button type="button" id="home">↑ 흐름도로</button></div>
+<div class="scr" hidden><section id="st01">
+  <h2>01 접수·등록</h2>
+  <div class="box gray"><b class="h">현재 업무</b><ul style="margin:0"><li>RFQ 접수: 영업 공용 메일</li><li>개인 메일로 받은 RFQ: 공용 메일로 전달</li><li>현설 출력물: 스캔 후 서버 저장</li></ul></div><div class="box blue"><b class="h">시스템 계획</b><table style="background:#fff;margin:4px 0 8px;font-size:inherit;table-layout:fixed"><tr><th>시스템</th><th>담당자</th></tr><tr><td>프로젝트·폴더 생성</td><td>RFQ 등록, 공사/제작·예가/본입찰 선택</td></tr><tr><td>파일 종류별 분류</td><td>분류 확인, 현설 스캔본 올리기</td></tr><tr><td>이어지는 기존 건 찾기 (예가, 재입찰, 개정 문서)</td><td>기존 건 선택</td></tr></table><b>적용 기준</b><ul style="margin:0"><li>RFQ 접수: 영업 공용 메일 하나로 통일</li><li>메일로 오지 않은 자료: 프로젝트 등록 후 직접 올리기</li></ul></div>
+  <div class="ask"><b class="h">확인 질문</b><ol style="margin:0"><li>발주처 견적 사이트로 RFQ나 자료를 받는 경우가 있나요?</li><li>본입찰이나 재입찰 RFQ가 오거나 개정 문서가 오면, 기존 어느 건과 이어지는지 어떻게 알아보시나요?</li><li>접수 건수와 예가/입찰 구분은 지금 어디에 기록하시나요?</li><li>대장 품목 중 공사 견적으로 처리하는 것은 어느 것인가요?</li></ol></div>
+  
+</section>
+</div><div class="scr" hidden><section id="st04">
+  <h2>04 부가 서류</h2>
+  <div class="box gray"><b class="h">현재 업무</b><ul style="margin:0"><li>발주처 양식에 당사 자료 첨부</li><li>견적 담당자 또는 유관부서 확인, 별도 결재 없음</li></ul></div><div class="box blue"><b class="h">시스템 계획</b><table style="background:#fff;margin:4px 0 8px;font-size:inherit;table-layout:fixed"><tr><th>시스템</th><th>담당자</th></tr><tr><td>부가 서류 목록 추출</td><td>파일 올리기, 준비·완료 표시</td></tr><tr><td>파일 보관, 견적서와 묶기</td><td>없음</td></tr></table><b>적용 기준</b><ul style="margin:0"><li>부가 서류 작성 기능: 이번 개발 제외</li></ul></div>
+  
+  
+</section>
+</div><div class="scr" hidden><section id="st07">
+  <h2>07 결과·대장</h2>
+  <div class="box gray"><b class="h">현재 업무</b><ul style="margin:0"><li>견적 제출 직후 Works 대장에 6개 항목 기록</li><li>수주 결과: 기록하지 않음</li><li>결과 확인: 발주처 사이트, 메일, 전화</li></ul></div><div class="box blue"><b class="h">시스템 계획</b><table style="background:#fff;margin:4px 0 8px;font-size:inherit;table-layout:fixed"><tr><th>시스템</th><th>담당자</th></tr><tr><td>제출일·제출금액 대장 자동 기록</td><td>없음</td></tr><tr><td>결과 미입력 알림 (마지막 제출 1개월 후)</td><td>결과·통보일 입력</td></tr><tr><td>계약서 보관</td><td>수주 시 계약서 올리기</td></tr></table><b>적용 기준</b><ul style="margin:0"><li>결과 구분: 수주 / 실주 / 유찰 / 취소</li><li>통보 없는 건: 견적 담당에게 확인 요청</li></ul></div>
+  <div class="ask"><b class="h">확인 질문</b><ol style="margin:0"><li>Works 대장 외에 "견적 수·발 대장"이 따로 있나요?</li><li>RFQ를 등록한 뒤 결과 통보를 받기까지 보통 얼마나 걸리나요?</li><li>계약서를 받기 전에 수주 통보를 따로 받는 경우도 있나요?</li></ol></div>
+  
+</section>
+</div>
+</div>
+</main>
+</div>
+<script>
+(function(){
+  var SCR=[{"s": ["01"], "x": 0}, {"s": ["04"], "x": 0}, {"s": ["07"], "x": 0}], $=function(q,r){return Array.prototype.slice.call((r||document).querySelectorAll(q))};
+  var detail=document.getElementById('detail'), big=false, cur=-1;
+  function idx(s){for(var i=0;i<SCR.length;i++){if(!SCR[i].x&&SCR[i].s.indexOf(s)>=0)return i}return -1}
+  function fit(){
+    var w=document.querySelector('.lf-wrap'), f=document.querySelector('.lf');
+    if(!w||!w.clientWidth)return;
+    f.style.zoom=big?1:Math.min(1,(w.clientWidth-2)/2730);
+  }
+  function tab(id){
+    $('.pane').forEach(function(p){p.hidden=p.id!==id});
+    $('.tabs button').forEach(function(b){var on=b.dataset.p===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    fit();
+  }
+  function open(i,scroll){
+    cur=i; detail.hidden=false;
+    $('.scr').forEach(function(p,k){p.hidden=k!==i});
+    $('[data-s]').forEach(function(e){e.classList.toggle('cur',SCR[i].s.indexOf(e.dataset.s)>=0)});
+    $('.bar2 .go').forEach(function(b,k){b.classList.toggle('on',k===i)});
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===SCR.length-1;
+    if(scroll!==false)detail.scrollIntoView({block:'start'});
+  }
+  $('[data-s]').forEach(function(e){
+    var i=idx(e.dataset.s); if(i<0)return;
+    e.classList.add('act');
+    if(e.classList.contains('c'))return;
+    e.tabIndex=0; e.setAttribute('role','button');
+    e.addEventListener('click',function(){open(i)});
+    e.addEventListener('keydown',function(v){if(v.key==='Enter'||v.key===' '){v.preventDefault();open(i)}});
+  });
+  $('.tabs button').forEach(function(b){b.addEventListener('click',function(){tab(b.dataset.p)})});
+  $('.bar2 .go').forEach(function(b,k){b.addEventListener('click',function(){open(k)})});
+  document.getElementById('prev').addEventListener('click',function(){if(cur>0)open(cur-1)});
+  document.getElementById('next').addEventListener('click',function(){if(cur<SCR.length-1)open(cur+1)});
+  document.getElementById('home').addEventListener('click',function(){window.scrollTo(0,0)});
+  document.getElementById('zoom').addEventListener('click',function(){big=!big;this.textContent=big?'전체 보기':'크게 보기';fit()});
+  window.addEventListener('resize',fit);
+  tab('p-flow');
+})();
+</script>
+</body>
+</html>
