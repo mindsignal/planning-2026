@@ -177,6 +177,9 @@
   .lgd .tag{margin-right:4px}
   ul.use{margin:4px 0 0;font-size:14px;color:var(--sub)}
   .cl th .hh{font-weight:400;font-size:12px;color:#6b7280;margin-top:3px;line-height:1.35}
+  .cl tbody.ex td{background:#f1f2f4;color:#6b7280;font-size:13px;line-height:1.5;padding:8px;vertical-align:top;border-bottom:2px solid #c9ced8}
+  .cl tbody.ex td:first-child{white-space:nowrap;text-align:center}
+  .exb{display:inline-block;background:#6b7280;color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px}
   @media(max-width:720px){.cards{grid-template-columns:1fr}}
   @media print{.tabs,.nav2{display:none!important}.pg{display:block!important}}
 </style>
@@ -205,6 +208,7 @@
         <li><i class="mk">A</i><span class="tag warn">필수</span> 꼭 적어 주실 칸</li>
         <li><i class="mk">B</i><span class="tag pr">해당 시</span> 해당하는 내용이 있으면 적어 주실 칸</li>
         <li><i class="mk">C</i><b>파란색 칸</b>은 저희가 미리 적어 둔 줄입니다. 대부분 공사 회의에서 나온 내용이라, <b>맞지 않으면 지워 주세요.</b></li>
+        <li><span class="exb">예시</span> 회색 줄은 적는 방법을 보여 드리는 예시입니다. 가상 값이고, 회신에는 들어가지 않습니다.</li>
         <li><i class="mk">D</i><b>×</b>는 줄 지우기, 표 아래 <b>+ 줄 추가</b>는 줄 더하기</li>
       </ul>
     </div>
@@ -221,14 +225,14 @@
   <h2>1. 견적 종류</h2>
   <p class="lead">견적하시는 일의 종류를 한 줄에 하나씩 적어 주세요.</p>
   <div class="note amber">같은 유지보수라도 대상에 따라 견적 방법이 다르면 <b>한 줄씩 나눠서</b> 적어 주세요.</div>
-  <div class="tw"><table class="cl" data-key="kinds" data-sec="kinds"><thead><tr><th>번호</th><th>견적 종류 <span class="tag warn">필수</span><div class="hh">한 줄에 하나</div></th><th>구분 <span class="tag warn">필수</span><div class="hh">여러 개면 모두 고름</div></th><th>어떤 견적인지 <span class="tag warn">필수</span><div class="hh">한두 줄로</div></th><th>주로 하는 고객사 <span class="tag pr">해당 시</span></th><th>비슷한 견적으로 보는 기준 <span class="tag pr">해당 시</span><div class="hh">예전 수주 건 중 비슷한 건을 찾을 때 같아야 하는 것</div></th><th>난이도를 높게 보는 조건 <span class="tag pr">해당 시</span><div class="hh">단가를 높게 잡게 되는 조건</div></th><th></th></tr></thead><tbody></tbody></table></div><div class="btns"><button type="button" onclick="addRow('kinds')">+ 줄 추가</button></div>
+  <div class="tw"><table class="cl" data-key="kinds" data-sec="kinds"><thead><tr><th>번호</th><th>견적 종류 <span class="tag warn">필수</span><div class="hh">한 줄에 하나</div></th><th>구분 <span class="tag warn">필수</span><div class="hh">여러 개면 모두 고름</div></th><th>어떤 견적인지 <span class="tag warn">필수</span><div class="hh">한두 줄로</div></th><th>주로 하는 고객사 <span class="tag pr">해당 시</span></th><th>비슷한 견적으로 보는 기준 <span class="tag pr">해당 시</span><div class="hh">예전 수주 건 중 비슷한 건을 찾을 때 같아야 하는 것</div></th><th>난이도를 높게 보는 조건 <span class="tag pr">해당 시</span><div class="hh">단가를 높게 잡게 되는 조건</div></th><th></th></tr></thead><tbody class="ex"><tr><td><span class="exb">예시</span></td><td>타워 교체 공사</td><td>제작, 공사</td><td>타워를 새로 제작하고 기존 타워를 해체한 뒤 설치. 연결 배관 포함</td><td>○○케미칼</td><td>타워 크기, 재질, 연결 배관 포함 여부</td><td>정기보수 기간 안에 끝내야 할 때</td><td></td></tr></tbody><tbody class="in"></tbody></table></div><div class="btns"><button type="button" onclick="addRow('kinds')">+ 줄 추가</button></div>
 <div class="nav2"><button type="button" onclick="go('intro')">← 이전</button><button type="button" class="pri" onclick="go('init')">다음 →</button></div>
 </section>
 <section class="pg" id="init" data-t="2. 초기 체크리스트">
   <h2>2. 초기 체크리스트</h2>
   <p class="lead">견적을 시작할 때 먼저 보시는 <b>큰 항목</b>을 적어 주세요.</p>
   <div class="note blue">파란색 줄은 회의에서 나온 항목입니다. 칸을 채워 주시고, 맞지 않으면 × 로 지워 주세요.</div>
-  <div class="tw"><table class="cl" data-key="init" data-sec="init"><thead><tr><th>번호</th><th>확인하는 내용 <span class="tag warn">필수</span><div class="hh">큰 항목만</div></th><th>어느 문서에서 보는지 <span class="tag warn">필수</span><div class="hh">문서 이름</div></th><th>왜 보는지 <span class="tag pr">해당 시</span><div class="hh">보고 무엇을 판단하는지</div></th><th>예가 / 본입찰 <span class="tag pr">해당 시</span><div class="hh">예가에서도 보는지</div></th><th>해당 견적 종류 <span class="tag pr">해당 시</span><div class="hh">안 고르면 모든 견적</div></th><th></th></tr></thead><tbody></tbody></table></div><div class="btns"><button type="button" onclick="addRow('init')">+ 줄 추가</button></div>
+  <div class="tw"><table class="cl" data-key="init" data-sec="init"><thead><tr><th>번호</th><th>확인하는 내용 <span class="tag warn">필수</span><div class="hh">큰 항목만</div></th><th>어느 문서에서 보는지 <span class="tag warn">필수</span><div class="hh">문서 이름</div></th><th>왜 보는지 <span class="tag pr">해당 시</span><div class="hh">보고 무엇을 판단하는지</div></th><th>예가 / 본입찰 <span class="tag pr">해당 시</span><div class="hh">예가에서도 보는지</div></th><th>해당 견적 종류 <span class="tag pr">해당 시</span><div class="hh">안 고르면 모든 견적</div></th><th></th></tr></thead><tbody class="ex"><tr><td><span class="exb">예시</span></td><td>본사 제작 가능 여부</td><td>도면, 현장설명서</td><td>크기 때문에 본사에서 못 만들면 외주 업체를 찾아야 함</td><td>둘 다</td><td>타워 교체 공사</td><td></td></tr></tbody><tbody class="in"></tbody></table></div><div class="btns"><button type="button" onclick="addRow('init')">+ 줄 추가</button></div>
 <div class="nav2"><button type="button" onclick="go('kinds')">← 이전</button><button type="button" class="pri" onclick="go('detail')">다음 →</button></div>
 </section>
 <section class="pg" id="detail" data-t="3. 세부 체크리스트">
@@ -236,20 +240,20 @@
   <p class="lead">견적을 작성하실 때 확인하시는 내용을 <b>사소한 것까지 모두</b> 적어 주세요.</p>
   <div class="note blue">파란색 줄은 회의에서 다 여쭙지 못한 항목입니다. <b>(공사)</b> 줄은 공사가 아니면 × 로 지워 주세요.</div>
   <div class="note amber">일반관리비·공과잡비 등은 '금액에 어떻게 반영하는지' 칸에 <b>실제 비용인지 이익인지, 요율은 얼마인지</b> 적어 주세요.</div>
-  <div class="tw"><table class="cl" data-key="detail" data-sec="detail"><thead><tr><th>번호</th><th>확인하는 내용 <span class="tag warn">필수</span><div class="hh">BM·도면에 없어 따로 넣는 범위도</div></th><th>어느 문서에서 보는지 <span class="tag warn">필수</span><div class="hh">문서 이름</div></th><th>금액에 어떻게 반영하는지 <span class="tag pr">해당 시</span><div class="hh">견적서 어느 항목에, 어떤 계산으로</div></th><th>문서에 없거나 다를 때 <span class="tag pr">해당 시</span><div class="hh">무엇을 보고 정하는지</div></th><th>예가 / 본입찰 <span class="tag pr">해당 시</span><div class="hh">예가에서도 보는지</div></th><th>해당 견적 종류 <span class="tag pr">해당 시</span><div class="hh">안 고르면 모든 견적</div></th><th></th></tr></thead><tbody></tbody></table></div><div class="btns"><button type="button" onclick="addRow('detail')">+ 줄 추가</button></div>
+  <div class="tw"><table class="cl" data-key="detail" data-sec="detail"><thead><tr><th>번호</th><th>확인하는 내용 <span class="tag warn">필수</span><div class="hh">BM·도면에 없어 따로 넣는 범위도</div></th><th>어느 문서에서 보는지 <span class="tag warn">필수</span><div class="hh">문서 이름</div></th><th>금액에 어떻게 반영하는지 <span class="tag pr">해당 시</span><div class="hh">견적서 어느 항목에, 어떤 계산으로</div></th><th>문서에 없거나 다를 때 <span class="tag pr">해당 시</span><div class="hh">무엇을 보고 정하는지</div></th><th>예가 / 본입찰 <span class="tag pr">해당 시</span><div class="hh">예가에서도 보는지</div></th><th>해당 견적 종류 <span class="tag pr">해당 시</span><div class="hh">안 고르면 모든 견적</div></th><th></th></tr></thead><tbody class="ex"><tr><td><span class="exb">예시</span></td><td>혹서기 할증</td><td>현장설명서 특기사항</td><td>노무비에 여름 작업 기간만큼 할증을 더함</td><td>공사 일정에 7~8월이 들어 있으면 반영</td><td>본입찰</td><td>탱크 보수 공사</td><td></td></tr></tbody><tbody class="in"></tbody></table></div><div class="btns"><button type="button" onclick="addRow('detail')">+ 줄 추가</button></div>
 <div class="nav2"><button type="button" onclick="go('init')">← 이전</button><button type="button" class="pri" onclick="go('qty')">다음 →</button></div>
 </section>
 <section class="pg" id="qty" data-t="4. 물량 산정 기준">
   <h2>4. 물량 산정 기준</h2>
   <p class="lead">품목별로 물량을 어떻게 계산하시는지 적어 주세요.</p>
   <div class="note blue">파란색 줄은 공사 품목입니다. <b>공사가 아니면 모두 지우고</b> 제작·탱크 품목을 적어 주세요.</div>
-  <div class="tw"><table class="cl" data-key="qty" data-sec="qty"><thead><tr><th>번호</th><th>품목 <span class="tag warn">필수</span></th><th>구분 <span class="tag warn">필수</span><div class="hh">여러 개면 모두 고름</div></th><th>단위 <span class="tag warn">필수</span></th><th>계산 방법 <span class="tag warn">필수</span><div class="hh">물량을 계산하는 식</div></th><th>할증 <span class="tag pr">해당 시</span><div class="hh">더하는 비율과 그 기준</div></th><th>재질·두께에 따라 다른지 <span class="tag pr">해당 시</span></th><th>단가를 어디서 가져오는지 <span class="tag pr">해당 시</span><div class="hh">회사 기준·노조·물가협회·협의체·업체 견적 등</div></th><th>적용 공수와 출처 <span class="tag pr">해당 시</span><div class="hh">몇 명이 며칠, 그 숫자를 어디서</div></th><th>필요한 장비와 일수 <span class="tag pr">해당 시</span></th><th>계산 예시 <span class="tag pr">해당 시</span><div class="hh">최근 견적 한 건의 계산</div></th><th></th></tr></thead><tbody></tbody></table></div><div class="btns"><button type="button" onclick="addRow('qty')">+ 줄 추가</button></div>
+  <div class="tw"><table class="cl" data-key="qty" data-sec="qty"><thead><tr><th>번호</th><th>품목 <span class="tag warn">필수</span></th><th>구분 <span class="tag warn">필수</span><div class="hh">여러 개면 모두 고름</div></th><th>단위 <span class="tag warn">필수</span></th><th>계산 방법 <span class="tag warn">필수</span><div class="hh">물량을 계산하는 식</div></th><th>할증 <span class="tag pr">해당 시</span><div class="hh">더하는 비율과 그 기준</div></th><th>재질·두께에 따라 다른지 <span class="tag pr">해당 시</span></th><th>단가를 어디서 가져오는지 <span class="tag pr">해당 시</span><div class="hh">회사 기준·노조·물가협회·협의체·업체 견적 등</div></th><th>적용 공수와 출처 <span class="tag pr">해당 시</span><div class="hh">몇 명이 며칠, 그 숫자를 어디서</div></th><th>필요한 장비와 일수 <span class="tag pr">해당 시</span></th><th>계산 예시 <span class="tag pr">해당 시</span><div class="hh">최근 견적 한 건의 계산</div></th><th></th></tr></thead><tbody class="ex"><tr><td><span class="exb">예시</span></td><td>탱크 철판</td><td>제작, 공사</td><td>톤</td><td>가로 × 세로 × 두께 × 비중 × 장수</td><td>자투리 5%</td><td>재질마다 비중이 다름 (탄소강 7.85)</td><td>업체 견적</td><td>10톤에 4명이 5일, 지난 공사 실적</td><td>크레인 1대, 5일</td><td>10m × 2m × 0.008m × 7.85 × 10장 = 12.56톤</td><td></td></tr></tbody><tbody class="in"></tbody></table></div><div class="btns"><button type="button" onclick="addRow('qty')">+ 줄 추가</button></div>
 <div class="nav2"><button type="button" onclick="go('detail')">← 이전</button><button type="button" class="pri" onclick="go('cust')">다음 →</button></div>
 </section>
 <section class="pg" id="cust" data-t="5. 고객사별 특징">
   <h2>5. 고객사별 특징</h2>
   <p class="lead">고객사마다 따로 챙기시는 내용을 적어 주세요.</p>
-  <div class="tw"><table class="cl" data-key="cust" data-sec="cust"><thead><tr><th>번호</th><th>고객사 <span class="tag warn">필수</span></th><th>특이 스펙·요구사항 <span class="tag warn">필수</span><div class="hh">그 고객사만의 스펙·요구</div></th><th>자주 요구하는 부가 서류 <span class="tag warn">필수</span><div class="hh">견적서와 함께 자주 내는 서류</div></th><th>까다로운 점 <span class="tag warn">필수</span><div class="hh">안전·감독·정산 등 단가에 영향을 주는 점</div></th><th>주로 맡는 당사 담당자 <span class="tag pr">해당 시</span><div class="hh">업무 분장표와 다르거나 빠진 경우만. 여러 명이 맡으면 나누는 기준도</div></th><th></th></tr></thead><tbody></tbody></table></div><div class="btns"><button type="button" onclick="addRow('cust')">+ 줄 추가</button></div>
+  <div class="tw"><table class="cl" data-key="cust" data-sec="cust"><thead><tr><th>번호</th><th>고객사 <span class="tag warn">필수</span></th><th>특이 스펙·요구사항 <span class="tag warn">필수</span><div class="hh">그 고객사만의 스펙·요구</div></th><th>자주 요구하는 부가 서류 <span class="tag warn">필수</span><div class="hh">견적서와 함께 자주 내는 서류</div></th><th>까다로운 점 <span class="tag warn">필수</span><div class="hh">안전·감독·정산 등 단가에 영향을 주는 점</div></th><th>주로 맡는 당사 담당자 <span class="tag pr">해당 시</span><div class="hh">업무 분장표와 다르거나 빠진 경우만. 여러 명이 맡으면 나누는 기준도</div></th><th></th></tr></thead><tbody class="ex"><tr><td><span class="exb">예시</span></td><td>○○케미칼</td><td>내용물이 닿는 부분은 SUS304L 사용</td><td>공정표, 안전관리계획서, 인원·장비 동원계획</td><td>용접부 100% 검사, 야간작업은 22시까지</td><td>제작은 A 책임, 공사는 B 책임</td><td></td></tr></tbody><tbody class="in"></tbody></table></div><div class="btns"><button type="button" onclick="addRow('cust')">+ 줄 추가</button></div>
 <div class="nav2"><button type="button" onclick="go('qty')">← 이전</button><button type="button" class="pri" onclick="go('send')">다음 →</button></div>
 </section>
 <section class="pg" id="send" data-t="마무리·회신">
@@ -301,7 +305,7 @@ function selHtml(x){return '<select onchange="save()">'+['','둘 다','예가','
 function rowHtml(k,n,v,pre){let h='<tr'+(pre?' class="pre"':'')+'><td class="n">'+n+'</td>';SEC[sec(k)].forEach((c,i)=>{const x=v[i]||'';
     h+='<td>'+(c[2]==='gub'?'<details class="ms gub" data-v="'+esc(x)+'"><summary></summary><div class="opts"></div></details>':c[2]==='ms'?'<details class="ms" data-v="'+esc(x)+'"><summary></summary><div class="opts"></div></details>':c[2]==='sel'?selHtml(x):'<textarea oninput="save()">'+esc(x)+'</textarea>')+'</td>';});
   return h+'<td class="d"><button title="줄 삭제" onclick="delRow(this)">×</button></td></tr>';}
-function tb(k){return document.querySelector('table[data-key="'+k+'"] tbody');}
+function tb(k){return document.querySelector('table[data-key="'+k+'"] tbody.in');}
 function renum(b){[...b.rows].forEach((r,i)=>r.cells[0].textContent=i+1);}
 function addRow(k,v,pre){const b=tb(k);b.insertAdjacentHTML('beforeend',rowHtml(k,b.rows.length+1,v||[],pre));renderKinds(true);}
 function delRow(btn){const b=btn.closest('tbody');btn.closest('tr').remove();renum(b);save();}
