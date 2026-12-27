@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>견적 AI 프로세스 흐름도</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --band:rgba(40,50,90,.045); --band-line:#d5d9e4;
+  --bg:#ffffff; --lane:#f7f8fb; --lane-ext:#fbfbf9; --border:#e3e6ee; --text:#1d2433; --muted:#7a8296;
+  --box:#ffffff; --box-bd:#c9cede;
+  --ai-bg:#f1efff; --ai-bd:#6b5fd3; --ai-code:#5a4ec4;
+  --sys-bg:#eaf4fb; --sys-bd:#3b82b8;
+  --dec-bg:#fff8e6; --dec-bd:#b98a12;
+  --ext-bg:#f3f3f1; --ext-bd:#a9a9a3;
+  --flow:#8a93a8; --extline:#6b5fd3; --back:#d0603a; --ref:#1d9e75;
+  --chip:#ffffff; --card:#fafbfd; --new:#d0603a;
+  --shadow:rgba(20,25,40,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --band:rgba(255,255,255,.035); --band-line:#353b48;
+    --bg:#15171c; --lane:#1b1e25; --lane-ext:#191a1e; --border:#2c313c; --text:#e8eaf0; --muted:#9aa1b2;
+    --box:#20242d; --box-bd:#3f4656;
+    --ai-bg:#26223f; --ai-bd:#8f85ea; --ai-code:#b3abf5;
+    --sys-bg:#1b2a36; --sys-bd:#5fa8dc;
+    --dec-bg:#2d2615; --dec-bd:#d9a838;
+    --ext-bg:#24252a; --ext-bd:#666a73;
+    --flow:#7d869b; --extline:#9b92ef; --back:#ea845f; --ref:#3cc398;
+    --chip:#15171c; --card:#1b1e25; --new:#ea845f;
+    --shadow:rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --band:rgba(255,255,255,.035); --band-line:#353b48;
+  --bg:#15171c; --lane:#1b1e25; --lane-ext:#191a1e; --border:#2c313c; --text:#e8eaf0; --muted:#9aa1b2;
+  --box:#20242d; --box-bd:#3f4656;
+  --ai-bg:#26223f; --ai-bd:#8f85ea; --ai-code:#b3abf5;
+  --sys-bg:#1b2a36; --sys-bd:#5fa8dc;
+  --dec-bg:#2d2615; --dec-bd:#d9a838;
+  --ext-bg:#24252a; --ext-bd:#666a73;
+  --flow:#7d869b; --extline:#9b92ef; --back:#ea845f; --ref:#3cc398;
+  --chip:#15171c; --card:#1b1e25; --new:#ea845f;
+  --shadow:rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+header{padding:20px 24px 0}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}
+.meta{font-size:13px;color:var(--muted)}
+.desc{padding:14px 24px 0;font-size:14px;line-height:1.6;max-width:1180px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;padding:10px 24px 16px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:22px;height:14px;border-radius:3px;border:1.5px solid}
+.ln{width:28px;height:0;border-top:2px solid}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:0 7px;border-radius:9px;line-height:19px;border:1px solid}
+.tag.open{color:var(--dec-bd);border-color:var(--dec-bd)}
+.tag.hold{color:var(--muted);border-color:var(--ext-bd)}
+.wrap{overflow-x:auto;padding:0 16px 32px 0}
+.board{position:relative}
+.edges{position:absolute;left:0;top:0;z-index:1;overflow:visible}
+.edges text{font-size:12px;fill:var(--muted)}
+.lane{position:absolute;left:0;border-top:1px solid var(--border)}
+.lane-label{position:absolute;left:0;top:0;bottom:0;width:160px;padding:0 16px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--border)}
+.lane-label b{font-size:16px;font-weight:600}
+.lane-label small{font-size:12px;color:var(--muted);margin-top:2px}
+.col-band{position:absolute;pointer-events:none;z-index:0;border-left:1px dashed var(--band-line)}
+.col-band.odd{background:var(--band)}
+.col-h{position:absolute;top:0;height:70px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;z-index:4;background:var(--bg);border-left:1px dashed var(--band-line);border-bottom:1px solid var(--border)}
+.col-h.odd{background:linear-gradient(var(--band),var(--band)),var(--bg)}
+.col-h.stuck{box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.col-h .n{font-family:Consolas,monospace;font-size:20px;font-weight:700;color:var(--ai-code);line-height:1}
+.col-h .t{font-size:14px;font-weight:500}
+.node{position:absolute;border:1.5px solid var(--box-bd);background:var(--box);border-radius:8px;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:4px 6px;z-index:2;cursor:pointer}
+.node .t{font-size:14px;font-weight:600;line-height:1.3}
+.node .s{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.3}
+.node.ai{background:var(--ai-bg);border-color:var(--ai-bd)}
+.node.sys{background:var(--sys-bg);border-color:var(--sys-bd)}
+.node.ext{background:var(--ext-bg);border-color:var(--ext-bd);border-style:dashed}
+.node.out{background:var(--ext-bg);border-color:var(--ext-bd);border-style:dashed;opacity:.85}
+.node.hold{opacity:.8}
+.node,.dec{scroll-margin:96px 40px 40px 40px}
+.node:hover{box-shadow:0 2px 8px var(--shadow)}
+.node.sel{outline:3px solid var(--ai-bd);outline-offset:3px;opacity:1}
+.node:focus-visible,.dec:focus-visible{outline:3px solid var(--ai-bd);outline-offset:3px}
+.chk{position:absolute;top:-10px;right:-8px;background:var(--dec-bg);border:1px solid var(--dec-bd);color:var(--dec-bd);font-size:10.5px;font-weight:600;padding:0 6px;border-radius:9px;line-height:17px;white-space:nowrap}
+.chk.hold{background:var(--ext-bg);border-color:var(--ext-bd);color:var(--muted)}
+.dec{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;border-radius:8px}
+.dec svg{position:absolute;inset:0}
+.dec .t{position:relative;font-size:13.5px;font-weight:600;line-height:1.3}
+.dec.sel polygon{stroke:var(--ai-bd);stroke-width:3.5}
+
+/* 오른쪽 요약 패널 */
+.panel{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:100%;background:var(--bg);color:var(--text);border-left:1px solid var(--border);box-shadow:-6px 0 18px var(--shadow);z-index:30;overflow-y:auto;padding:18px 20px 32px;transform:translateX(100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+.panel.on{transform:none;visibility:visible}
+.panel .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-size:18px;line-height:1;cursor:pointer}
+.panel .x:hover{border-color:var(--ai-bd)}
+.panel .stage{font-size:12.5px;color:var(--muted);margin:2px 40px 6px 0}
+.panel h2{font-size:18px;font-weight:700;margin:0 40px 10px 0;line-height:1.35}
+.panel .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.panel .chip{font-size:12px;font-weight:600;padding:1px 9px;border-radius:10px;line-height:20px;border:1px solid var(--box-bd);background:var(--card)}
+.panel .chip.who-ai{background:var(--ai-bg);border-color:var(--ai-bd);color:var(--ai-code)}
+.panel .chip.who-sys{background:var(--sys-bg);border-color:var(--sys-bd);color:var(--sys-bd)}
+.panel .chip.who-ceo{background:var(--dec-bg);border-color:var(--dec-bd);color:var(--dec-bd)}
+.panel .chip.who-ext{background:var(--ext-bg);border-color:var(--ext-bd);color:var(--muted)}
+.panel .chip.sc-on{color:var(--ref);border-color:var(--ref);background:transparent}
+.panel .chip.sc-off{color:var(--muted);border-color:var(--ext-bd);background:transparent;border-style:dashed}
+.panel .chip.sc-int{color:var(--dec-bd);border-color:var(--dec-bd);background:transparent}
+.panel h3{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}
+.panel ul{margin:0;padding-left:18px}
+.panel li{font-size:14px;line-height:1.65;margin:3px 0}
+.panel .ask{border-left:3px solid var(--dec-bd);background:var(--dec-bg);padding:8px 12px;border-radius:0 6px 6px 0}
+.panel .ask ul{padding-left:16px}
+.panel .ask li{font-size:13.5px}
+.panel .hint{font-size:12px;color:var(--muted);margin-top:20px}
+@media (min-width:900px){
+  body.panel-open{margin-right:360px}
+}
+@media (max-width:899px){
+  .panel{top:auto;left:0;width:auto;max-height:62vh;border-left:0;border-top:1px solid var(--border);border-radius:14px 14px 0 0;box-shadow:0 -6px 18px var(--shadow);transform:translateY(100%)}
+  body.panel-open{padding-bottom:62vh}
+  .node,.dec{scroll-margin-bottom:calc(62vh + 24px)}
+  header{padding:16px 16px 0}
+  .desc,.legend{padding-left:16px;padding-right:16px}
+}
+
+:root{--tk:#b45f1d;--tk-bg:#fdf3ea}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tk:#e39a5c;--tk-bg:#2b2119}}
+:root{--ins:#1d8a6b;--ins-bg:#e9f6f1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ins:#4cc3a0;--ins-bg:#172a25}}
+.node.ins{background:var(--box);border-color:var(--ins)}
+.tk{color:var(--tk)}
+.col-band.tank{background:var(--tk-bg)}
+.col-h.tank{background:var(--tk-bg);border-top:3px solid var(--tk)}
+.col-h.tank .n,.col-h.tank .t{color:var(--tk)}
+.lane-label{position:sticky;left:0;height:100%;background:inherit;z-index:5}
+.jump{display:flex;flex-wrap:wrap;gap:6px;padding:12px 24px 0}
+.jump button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--box-bd);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer}
+.jump button:hover{border-color:var(--ai-bd)}
+.jump button.tk{border-color:var(--tk);color:var(--tk)}
+
+.tabs{display:flex;gap:6px;padding:14px 24px 0}
+.tabs button{font:inherit;font-size:14px;font-weight:600;padding:7px 16px;border:1px solid var(--box-bd);border-radius:8px;background:var(--card);color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ai-bg);border-color:var(--ai-bd);color:var(--ai-code)}
+.tabs button:focus-visible{outline:3px solid var(--ai-bd);outline-offset:2px}
+.page[hidden]{display:none}
+.ov{padding:12px 20px 24px}
+.ov-key{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted);margin:0 4px 10px}
+.ov-key span{display:inline-flex;align-items:center;gap:6px}
+.ovs{display:block;width:100%;min-width:1180px;height:auto}
+.ov-sc{overflow-x:auto}
+.ovs text{fill:var(--text);font-family:inherit}
+.ovs .bt{font-size:15px;font-weight:700;text-anchor:middle}
+.ovs .bs{font-size:12.5px;fill:var(--muted);text-anchor:middle}
+.ovs .el{font-size:12.5px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.ovs .ll{font-size:15px;font-weight:700}
+.ovs .hn{font-family:Consolas,monospace;font-size:19px;font-weight:700;fill:var(--ai-code);text-anchor:middle}
+.ovs .ht{font-size:14.5px;font-weight:600;text-anchor:middle}
+.ovs .tkh .hn,.ovs .tkh .ht{fill:var(--tk)}
+.ovs .hd,.ovs .nd{cursor:pointer}
+.ovs .hd:hover .ht{text-decoration:underline}
+.ovs .nd .sh{fill:var(--box);stroke:var(--box-bd);stroke-width:1.5}
+.ovs .ai .sh{fill:var(--ai-bg);stroke:var(--ai-bd)}
+.ovs .sys .sh{fill:var(--sys-bg);stroke:var(--sys-bd)}
+.ovs .dc .sh{fill:var(--dec-bg);stroke:var(--dec-bd)}
+.ovs .xt .sh{fill:var(--ext-bg);stroke:var(--ext-bd);stroke-dasharray:4 3}
+.ovs .in .sh{stroke:var(--ins)}
+.ovs .nd:hover .sh,.ovs .nd.sel .sh{stroke-width:3.5}
+.ovs .nd:focus-visible,.ovs .hd:focus-visible{outline:3px solid var(--ai-bd);outline-offset:2px}
+.ovs .ed{fill:none;stroke:var(--flow);stroke-width:1.7}
+.ovs .ed.x{stroke:var(--extline)}
+.ovs .ed.r{stroke:var(--ref);stroke-dasharray:2 4;stroke-width:2}
+.ov-x{margin-top:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:110px repeat(4,1fr);gap:14px;align-items:center}
+.ov-x>b{font-size:14.5px}
+.ov-x div{font-size:13px;font-weight:600;line-height:1.4;word-break:keep-all}
+.ov-x small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.cp{padding:16px 28px 48px;max-width:1080px;font-size:15px;line-height:1.7;word-break:keep-all}
+.cp h2{font-size:21px;margin:4px 0 14px}
+.cp h3{font-size:16.5px;margin:30px 0 8px}
+.cp ul,.cp ol{margin:6px 0;padding-left:22px}
+.cp-sum,.cp-ex{border:1px solid var(--border);border-radius:10px;background:var(--card);padding:12px 18px;margin:10px 0}
+.cp-sum{border-color:var(--ai-bd);background:var(--ai-bg)}
+.cp-t{overflow-x:auto;margin:8px 0}
+.cp table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+.cp th,.cp td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+.cp th{background:var(--lane);font-weight:600}
+.cp thead th{white-space:nowrap}
+.cp-flow{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:6px 0}
+.cp-flow>i{font-style:normal;color:var(--muted);flex:none}
+.cp-b{border:1.5px solid var(--box-bd);background:var(--box);border-radius:8px;padding:8px 11px;text-align:center;flex:1 1 0;min-width:112px;line-height:1.4;font-size:14px}
+.cp-b.ai{border-color:var(--ai-bd);background:var(--ai-bg)}
+.cp-b.sys{border-color:var(--sys-bd);background:var(--sys-bg)}
+.cp-b small{display:block;font-size:12px;color:var(--muted)}
+.cp-two{display:flex;flex-direction:column;gap:8px;flex:1.7 1 0;min-width:190px}
+.cp-two .cp-b{flex:none}
+@media (max-width:760px){.cp{padding:14px 16px 40px}.cp-flow{flex-direction:column;align-items:stretch}.cp-flow>i{text-align:center;transform:rotate(90deg)}.cp-b,.cp-two{flex:none}}
+@media (max-width:900px){.ov-x{grid-template-columns:1fr 1fr}.ov-x>b{grid-column:1/-1}}
+@media print{@page{size:A3 landscape;margin:8mm}.tabs{display:none}.ovs{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>견적 AI 프로세스 흐름도</h1>
+  <div class="meta">작성 2026-12-28 · 초안 · 범위: RFQ 접수 → 실행예산 인계 · 제작 / 공사 / 탱크</div>
+</header>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-ov" aria-controls="pg-ov" aria-selected="true">한눈에 보기</button>
+  <button type="button" role="tab" id="tab-dt" aria-controls="pg-dt" aria-selected="false">상세 흐름</button>
+  <button type="button" role="tab" id="tab-cp" aria-controls="pg-cp" aria-selected="false">제작 강도계산 검토</button>
+</div>
+<section class="page ov" id="pg-ov" role="tabpanel" aria-labelledby="tab-ov">
+  <div class="ov-key">
+    <span><i class="sw" style="background:var(--box);border-color:var(--box-bd)"></i>사람 작업</span>
+    <span><i class="sw" style="background:var(--ai-bg);border-color:var(--ai-bd)"></i>AI 처리</span>
+    <span><i class="sw" style="background:var(--sys-bg);border-color:var(--sys-bd)"></i>시스템 처리</span>
+    <span><i class="sw" style="background:var(--dec-bg);border-color:var(--dec-bd)"></i>보고·승인·결정</span>
+    <span><i class="sw" style="background:var(--ext-bg);border-color:var(--ext-bd);border-style:dashed"></i>시스템 밖</span>
+    <span><i class="ln" style="border-color:var(--ref);border-top-style:dotted"></i>인사이트 DB에 쌓거나 참고</span>
+    <span>10억↑ = 10억 이상</span>
+    <span>박스를 누르면 설명, 단계 이름을 누르면 상세 흐름이 나옴</span>
+  </div>
+  <div class="ov-sc"><svg class="ovs" viewBox="0 0 1852 702" role="group" aria-label="견적 AI 전체 흐름도"><defs><marker id="ov-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--flow)"/></marker><marker id="ov-x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--extline)"/></marker><marker id="ov-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--ref)"/></marker></defs><rect x="0" y="50" width="1852" height="90" fill="var(--lane-ext)"/><path d="M0 50H1852" stroke="var(--border)"/><rect x="0" y="140" width="1852" height="165" fill="var(--lane)"/><path d="M0 140H1852" stroke="var(--border)"/><rect x="0" y="305" width="1852" height="90" fill="var(--lane-ext)"/><path d="M0 305H1852" stroke="var(--border)"/><rect x="0" y="395" width="1852" height="80" fill="var(--lane)"/><path d="M0 395H1852" stroke="var(--border)"/><rect x="0" y="475" width="1852" height="85" fill="var(--lane-ext)"/><path d="M0 475H1852" stroke="var(--border)"/><rect x="0" y="560" width="1852" height="72" fill="var(--ins-bg)"/><path d="M0 560H1852" stroke="var(--border)"/><rect x="0" y="632" width="1852" height="70" fill="var(--lane-ext)"/><path d="M0 632H1852" stroke="var(--border)"/><path d="M80 0V702" stroke="var(--band-line)" stroke-dasharray="4 4"/><g class="hd" data-col="0" tabindex="0" role="button"><rect x="80" y="0" width="252" height="50" fill="transparent"/><text class="hn" x="206.0" y="20">01</text><text class="ht" x="206.0" y="40">접수·등록</text></g><rect x="332" y="0" width="262" height="702" fill="var(--band)"/><path d="M332 0V702" stroke="var(--band-line)" stroke-dasharray="4 4"/><g class="hd" data-col="1" tabindex="0" role="button"><rect x="332" y="0" width="262" height="50" fill="transparent"/><text class="hn" x="463.0" y="20">02</text><text class="ht" x="463.0" y="40">초기 분석·담당자 배정</text></g><path d="M594 0V702" stroke="var(--band-line)" stroke-dasharray="4 4"/><g class="hd" data-col="2" tabindex="0" role="button"><rect x="594" y="0" width="144" height="50" fill="transparent"/><text class="hn" x="666.0" y="20">03-A</text><text class="ht" x="666.0" y="40">제작·공사</text></g><rect x="738" y="0" width="264" height="702" fill="var(--tk-bg)"/><path d="M738 0V702" stroke="var(--band-line)" stroke-dasharray="4 4"/><g class="hd tkh" data-col="3" tabindex="0" role="button"><rect x="738" y="0" width="264" height="50" fill="transparent"/><text class="hn" x="870.0" y="20">03-B</text><text class="ht" x="870.0" y="40">탱크</text></g><path d="M1002 0V702" stroke="var(--band-line)" stroke-dasharray="4 4"/><g class="hd" data-col="4" tabindex="0" role="button"><rect x="1002" y="0" width="184" height="50" fill="transparent"/><text class="hn" x="1094.0" y="20">04</text><text class="ht" x="1094.0" y="40">견적서·승인</text></g><rect x="1186" y="0" width="378" height="702" fill="var(--band)"/><path d="M1186 0V702" stroke="var(--band-line)" stroke-dasharray="4 4"/><g class="hd" data-col="5" tabindex="0" role="button"><rect x="1186" y="0" width="378" height="50" fill="transparent"/><text class="hn" x="1375.0" y="20">05</text><text class="ht" x="1375.0" y="40">견적 제출·협상</text></g><path d="M1564 0V702" stroke="var(--band-line)" stroke-dasharray="4 4"/><g class="hd" data-col="6" tabindex="0" role="button"><rect x="1564" y="0" width="140" height="50" fill="transparent"/><text class="hn" x="1634.0" y="20">06</text><text class="ht" x="1634.0" y="40">수주 결과</text></g><rect x="1704" y="0" width="148" height="702" fill="var(--band)"/><path d="M1704 0V702" stroke="var(--band-line)" stroke-dasharray="4 4"/><g class="hd" data-col="7" tabindex="0" role="button"><rect x="1704" y="0" width="148" height="50" fill="transparent"/><text class="hn" x="1778.0" y="20">07</text><text class="ht" x="1778.0" y="40">인계·추가 견적</text></g><text class="ll" x="10" y="100.0">외부</text><text class="ll" x="10" y="227.5">영업</text><text class="ll" x="10" y="346.0">임원</text><text class="ll" x="10" y="364.0">대표</text><text class="ll" x="10" y="440.0">AI</text><text class="ll" x="10" y="522.5">시스템</text><text class="ll" x="10" y="592.0" style='font-size:13px'>인사이트</text><text class="ll" x="10" y="610.0">DB</text><text class="ll" x="10" y="663.0" style='font-size:13px'>실행예산</text><text class="ll" x="10" y="681.0">시스템</text><path class="ed x" d="M140 120 L140 410" marker-end="url(#ov-x)"/><path class="ed " d="M196 435 L244 435 L244 247" marker-end="url(#ov-f)"/><path class="ed " d="M292 247 L292 492" marker-end="url(#ov-f)"/><path class="ed " d="M324 517 L334 517 L334 435 L344 435" marker-end="url(#ov-f)"/><path class="ed " d="M400 410 L400 205" marker-end="url(#ov-f)"/><path class="ed " d="M456 180 L472 180" marker-end="url(#ov-f)"/><path class="ed " d="M528 205 L528 237" marker-end="url(#ov-f)"/><path class="ed " d="M528 287 L528 318" marker-end="url(#ov-f)"/><path class="ed " d="M528 382 L528 492" marker-end="url(#ov-f)"/><path class="ed " d="M590 350 L602 350 L602 435 L612 435" marker-end="url(#ov-f)"/><path class="ed " d="M590 350 L602 350 L602 150 L780 150 L780 155" marker-end="url(#ov-f)"/><path class="ed " d="M664 460 L664 492" marker-end="url(#ov-f)"/><path class="ed " d="M716 262 L728 262 L728 517 L716 517" marker-end="url(#ov-f)"/><path class="ed nm" d="M716 185 L728 185 L728 262" /><path class="ed " d="M690 542 L690 552 L1016 552 L1016 180 L1036 180" marker-end="url(#ov-f)"/><path class="ed " d="M806 205 L806 237" marker-end="url(#ov-f)"/><path class="ed x" d="M862 262 L870 262 L870 95 L878 95" marker-end="url(#ov-x)"/><path class="ed x" d="M888 120 L888 492" marker-end="url(#ov-x)"/><path class="ed " d="M947 492 L947 205" marker-end="url(#ov-f)"/><path class="ed " d="M994 180 L1036 180" marker-end="url(#ov-f)"/><path class="ed " d="M1048 410 L1048 205" marker-end="url(#ov-f)"/><path class="ed " d="M1124 205 L1124 318" marker-end="url(#ov-f)"/><path class="ed " d="M1150 365 L1150 492" marker-end="url(#ov-f)"/><path class="ed " d="M1180 350 L1189 350 L1189 180 L1198 180" marker-end="url(#ov-f)"/><path class="ed " d="M1216 205 L1216 492" marker-end="url(#ov-f)"/><path class="ed x" d="M1376 120 L1376 155" marker-end="url(#ov-x)"/><path class="ed x" d="M1500 120 L1500 155" marker-end="url(#ov-x)"/><path class="ed " d="M1320 180 L1310 180" marker-end="url(#ov-f)"/><path class="ed " d="M1376 205 L1376 318" marker-end="url(#ov-f)"/><path class="ed " d="M1500 205 L1500 318" marker-end="url(#ov-f)"/><path class="ed " d="M1320 350 L1280 350 L1280 205" marker-end="url(#ov-f)"/><path class="ed " d="M1500 382 L1500 389 L1244 389 L1244 205" marker-end="url(#ov-f)"/><path class="ed " d="M1310 517 L1570 517 L1570 180 L1578 180" marker-end="url(#ov-f)"/><path class="ed x" d="M1634 120 L1634 155" marker-end="url(#ov-x)"/><path class="ed " d="M1634 205 L1634 237" marker-end="url(#ov-f)"/><path class="ed " d="M1634 287 L1634 410" marker-end="url(#ov-f)"/><path class="ed r" d="M1634 460 L1634 566" marker-end="url(#ov-r)"/><path class="ed " d="M1690 180 L1702 180 L1702 517 L1722 517" marker-end="url(#ov-f)"/><path class="ed x" d="M1778 120 L1778 155" marker-end="url(#ov-x)"/><path class="ed " d="M1778 542 L1778 642" marker-end="url(#ov-f)"/><path class="ed r" d="M400 566 L400 460" marker-end="url(#ov-r)"/><path class="ed r" d="M640 542 L640 566" marker-end="url(#ov-r)"/><text class="el" x="298" y="350" text-anchor="start">등록</text><text class="el" x="406" y="350" text-anchor="start">알림</text><text class="el" x="522" y="440" text-anchor="end">안 낼 때</text><text class="el" x="690" y="146" text-anchor="middle">탱크</text><text class="el" x="850" y="549" text-anchor="middle">제작·공사</text><text class="el" x="882" y="380" text-anchor="end">회신</text><text class="el" x="953" y="350" text-anchor="start">비교안</text><text class="el" x="1042" y="300" text-anchor="end">초안</text><text class="el" x="1130" y="268" text-anchor="start">상신</text><text class="el" x="1210" y="440" text-anchor="end">기록</text><text class="el" x="1382" y="268" text-anchor="start">금액 바뀔 때</text><text class="el" x="1506" y="268" text-anchor="start">모든 건</text><text class="el" x="1286" y="300" text-anchor="start">재제출</text><text class="el" x="1440" y="511" text-anchor="middle">결과가 나오면</text><text class="el" x="1708" y="400" text-anchor="start">수주</text><text class="el" x="1784" y="600" text-anchor="start">인계</text><g class="nd xt" data-code="EXT-RFQ" tabindex="0" role="button"><rect class="sh" x="84.0" y="70.0" width="112" height="50" rx="7"/><text class="bt" x="140" y="92">RFQ 메일</text><text class="bs" x="140" y="108">공용 메일</text></g><g class="nd ai" data-code="AI-RFQ" tabindex="0" role="button"><rect class="sh" x="84.0" y="410.0" width="112" height="50" rx="7"/><text class="bt" x="140" y="432">메일 읽기·분류</text><text class="bs" x="140" y="448">메일 내용만</text></g><g class="nd mn" data-code="SAL-RFQ" tabindex="0" role="button"><rect class="sh" x="212.0" y="197.0" width="112" height="50" rx="7"/><text class="bt" x="268" y="219">분류 확인·등록</text><text class="bs" x="268" y="235">지원 담당</text></g><g class="nd sys" data-code="SYS-PRJ" tabindex="0" role="button"><rect class="sh" x="212.0" y="492.0" width="112" height="50" rx="7"/><text class="bt" x="268" y="514">프로젝트 생성</text><text class="bs" x="268" y="530">리뷰ID 발급</text></g><g class="nd ai" data-code="AI-INI" tabindex="0" role="button"><rect class="sh" x="344.0" y="410.0" width="112" height="50" rx="7"/><text class="bt" x="400" y="432">초기 분석</text><text class="bs" x="400" y="448">중요도·난이도</text></g><g class="nd mn" data-code="SAL-SHR" tabindex="0" role="button"><rect class="sh" x="344.0" y="155.0" width="112" height="50" rx="7"/><text class="bt" x="400" y="177">전체 공유·의견</text><text class="bs" x="400" y="193">견적 담당 전체</text></g><g class="nd mn" data-code="SAL-ASG" tabindex="0" role="button"><rect class="sh" x="472.0" y="155.0" width="112" height="50" rx="7"/><text class="bt" x="528" y="177">담당자 배정</text><text class="bs" x="528" y="193">사람이 정함</text></g><g class="nd mn" data-code="SAL-REV" tabindex="0" role="button"><rect class="sh" x="472.0" y="237.0" width="112" height="50" rx="7"/><text class="bt" x="528" y="259">검토·보고서</text><text class="bs" x="528" y="275">배정된 담당자</text></g><g class="nd dc" data-code="EXE-INI" tabindex="0" role="button"><path class="sh" d="M528 318.0L590.0 350L528 382.0L466.0 350z"/><text class="bt" x="528" y="347">보고</text><text class="bs" x="528" y="363">10억↑ 대표</text></g><g class="nd sys" data-code="SYS-NOB" tabindex="0" role="button"><rect class="sh" x="472.0" y="492.0" width="112" height="50" rx="7"/><text class="bt" x="528" y="514">견적 제출 안 함</text><text class="bs" x="528" y="530">사유 남기고 마감</text></g><g class="nd ai" data-code="AI-ANL" tabindex="0" role="button"><rect class="sh" x="612.0" y="410.0" width="104" height="50" rx="7"/><text class="bt" x="664" y="432">세부 분석</text><text class="bs" x="664" y="448">체크리스트 기준</text></g><g class="nd sys" data-code="SYS-STR" tabindex="0" role="button"><rect class="sh" x="612.0" y="160.0" width="104" height="50" rx="7"/><text class="bt" x="664" y="182">제작 강도계산</text><text class="bs" x="664" y="198">계산 / PDF</text></g><g class="nd mn" data-code="SAL-VEN" tabindex="0" role="button"><rect class="sh" x="612.0" y="237.0" width="104" height="50" rx="7"/><text class="bt" x="664" y="259">업체 견적 등록</text><text class="bs" x="664" y="275">협력업체</text></g><g class="nd ai" data-code="AI-QTY" tabindex="0" role="button"><rect class="sh" x="612.0" y="492.0" width="104" height="50" rx="7"/><text class="bt" x="664" y="514">물량·원가 산출</text><text class="bs" x="664" y="530">BM 기준</text></g><g class="nd mn" data-code="TNK-SPC" tabindex="0" role="button"><rect class="sh" x="750.0" y="155.0" width="112" height="50" rx="7"/><text class="bt" x="806" y="177">사양·물량 확정</text><text class="bs" x="806" y="193">AI가 추출</text></g><g class="nd mn" data-code="TNK-RFQ" tabindex="0" role="button"><rect class="sh" x="750.0" y="237.0" width="112" height="50" rx="7"/><text class="bt" x="806" y="259">업체 견적 요청</text><text class="bs" x="806" y="275">외주 패키지별</text></g><g class="nd xt" data-code="VEN-TNK" tabindex="0" role="button"><rect class="sh" x="878.0" y="70.0" width="112" height="50" rx="7"/><text class="bt" x="934" y="92">업체 견적 회신</text><text class="bs" x="934" y="108">협력업체</text></g><g class="nd sys" data-code="SYS-TOP" tabindex="0" role="button"><rect class="sh" x="878.0" y="492.0" width="112" height="50" rx="7"/><text class="bt" x="934" y="514">업체 견적 비교</text><text class="bs" x="934" y="530">직접비도 산출</text></g><g class="nd mn" data-code="TNK-SEL" tabindex="0" role="button"><rect class="sh" x="900.0" y="155.0" width="94" height="50" rx="7"/><text class="bt" x="947" y="177">업체 선정</text><text class="bs" x="947" y="193">금액 확정</text></g><g class="nd mn" data-code="SAL-EST" tabindex="0" role="button"><rect class="sh" x="1036.0" y="155.0" width="130" height="50" rx="7"/><text class="bt" x="1101" y="177">견적서 작성</text><text class="bs" x="1101" y="193">원가 내역서 / 제출용</text></g><g class="nd ai" data-code="AI-DOC" tabindex="0" role="button"><rect class="sh" x="1022.0" y="410.0" width="96" height="50" rx="7"/><text class="bt" x="1070" y="432">부가 서류</text><text class="bs" x="1070" y="448">초안 작성</text></g><g class="nd dc" data-code="EXE-EST" tabindex="0" role="button"><path class="sh" d="M1124 318.0L1180.0 350L1124 382.0L1068.0 350z"/><text class="bt" x="1124" y="347">승인</text><text class="bs" x="1124" y="363">10억↑ 대표</text></g><g class="nd sys" data-code="SYS-FIX" tabindex="0" role="button"><rect class="sh" x="1068.0" y="492.0" width="112" height="50" rx="7"/><text class="bt" x="1124" y="514">원가 고정</text><text class="bs" x="1124" y="530">승인본 저장</text></g><g class="nd mn" data-code="SAL-SUB" tabindex="0" role="button"><rect class="sh" x="1198.0" y="155.0" width="112" height="50" rx="7"/><text class="bt" x="1254" y="177">견적 제출</text><text class="bs" x="1254" y="193">첫 제출·재제출</text></g><g class="nd xt" data-code="EXT-TBE" tabindex="0" role="button"><rect class="sh" x="1320.0" y="70.0" width="112" height="50" rx="7"/><text class="bt" x="1376" y="92">기술평가</text><text class="bs" x="1376" y="108">TBE</text></g><g class="nd xt" data-code="EXT-NEG" tabindex="0" role="button"><rect class="sh" x="1444.0" y="70.0" width="112" height="50" rx="7"/><text class="bt" x="1500" y="92">가격 협상</text><text class="bs" x="1500" y="108">NEGO</text></g><g class="nd mn" data-code="SAL-TBE" tabindex="0" role="button"><rect class="sh" x="1320.0" y="155.0" width="112" height="50" rx="7"/><text class="bt" x="1376" y="177">TBE 대응</text><text class="bs" x="1376" y="193">담당자가 반영</text></g><g class="nd mn" data-code="SAL-NEG" tabindex="0" role="button"><rect class="sh" x="1444.0" y="155.0" width="112" height="50" rx="7"/><text class="bt" x="1500" y="177">NEGO 대응</text><text class="bs" x="1500" y="193">요청 등록</text></g><g class="nd dc" data-code="EXE-TBE" tabindex="0" role="button"><path class="sh" d="M1376 318.0L1432.0 350L1376 382.0L1320.0 350z"/><text class="bt" x="1376" y="347">승인</text><text class="bs" x="1376" y="363">10억↑ 대표</text></g><g class="nd dc" data-code="CEO-NEG" tabindex="0" role="button"><path class="sh" d="M1500 318.0L1556.0 350L1500 382.0L1444.0 350z"/><text class="bt" x="1500" y="347">금액 결정</text><text class="bs" x="1500" y="363">모두 대표</text></g><g class="nd sys" data-code="SYS-SUB" tabindex="0" role="button"><rect class="sh" x="1198.0" y="492.0" width="112" height="50" rx="7"/><text class="bt" x="1254" y="514">제출 이력</text><text class="bs" x="1254" y="530">TBE / NEGO 구분</text></g><g class="nd xt" data-code="EXT-RES" tabindex="0" role="button"><rect class="sh" x="1578.0" y="70.0" width="112" height="50" rx="7"/><text class="bt" x="1634" y="92">결과 확인</text><text class="bs" x="1634" y="108">계약서·연락·메일</text></g><g class="nd mn" data-code="SAL-RES" tabindex="0" role="button"><rect class="sh" x="1578.0" y="155.0" width="112" height="50" rx="7"/><text class="bt" x="1634" y="177">결과 입력</text><text class="bs" x="1634" y="193">지원 담당</text></g><g class="nd mn" data-code="SAL-LOS" tabindex="0" role="button"><rect class="sh" x="1578.0" y="237.0" width="112" height="50" rx="7"/><text class="bt" x="1634" y="259">원인 입력</text><text class="bs" x="1634" y="275">수주·실주</text></g><g class="nd ai" data-code="AI-RES" tabindex="0" role="button"><rect class="sh" x="1578.0" y="410.0" width="112" height="50" rx="7"/><text class="bt" x="1634" y="432">결과 분석</text><text class="bs" x="1634" y="448">한 줄 평도 참고</text></g><g class="nd xt" data-code="EXT-REV" tabindex="0" role="button"><rect class="sh" x="1722.0" y="70.0" width="112" height="50" rx="7"/><text class="bt" x="1778" y="92">개정 문서</text><text class="bs" x="1778" y="108">수주 후</text></g><g class="nd mn" data-code="SAL-ADD" tabindex="0" role="button"><rect class="sh" x="1709.0" y="154.0" width="138" height="64" rx="7"/><text class="bt" x="1778" y="175">추가 견적 등록</text><text class="bs" x="1778" y="191">원계약 변경·별도 계약</text><text class="bs" x="1778" y="206">→ 03부터 다시</text></g><g class="nd sys" data-code="SYS-HND" tabindex="0" role="button"><rect class="sh" x="1722.0" y="492.0" width="112" height="50" rx="7"/><text class="bt" x="1778" y="514">인계 패키지</text><text class="bs" x="1778" y="530">견적·원가·계약서</text></g><g class="nd xt" data-code="NXT-BUD" tabindex="0" role="button"><rect class="sh" x="1722.0" y="642.0" width="112" height="50" rx="7"/><text class="bt" x="1778" y="664">실행예산 편성</text><text class="bs" x="1778" y="680">범위 밖</text></g><g class="nd in" data-code="INS-SPC" tabindex="0" role="button"><rect class="sh" x="325.0" y="571.0" width="150" height="50" rx="7"/><text class="bt" x="400" y="593">구매사 스펙·특징</text><text class="bs" x="400" y="609">미리 등록</text></g><g class="nd in" data-code="INS-FIX" tabindex="0" role="button"><rect class="sh" x="596.0" y="571.0" width="140" height="50" rx="7"/><text class="bt" x="666" y="593">사람이 수정한 내역</text><text class="bs" x="666" y="609">다음 분석에 사용</text></g><g class="nd in" data-code="INS-RES" tabindex="0" role="button"><rect class="sh" x="1573.0" y="571.0" width="122" height="50" rx="7"/><text class="bt" x="1634" y="593">수주·실주 분석</text><text class="bs" x="1634" y="609">→ 02 · 03 · 04</text></g></svg></div>
+  <div class="ov-x"><b>따로 볼 건</b>
+    <div>예가<small>흐름은 같고 받는 문서가 적음</small></div>
+    <div>선작업<small>흐름은 같고 필요 없는 단계를 생략할 수 있음</small></div>
+    <div>기존 건의 메일<small>새로 만들지 않고 기존 프로젝트에 연결</small></div>
+    <div>견적 제출 안 함<small>제출 전 어느 단계에서든 사유를 남기고 마감</small></div>
+  </div>
+</section>
+<section class="page cp" id="pg-cp" role="tabpanel" aria-labelledby="tab-cp" hidden>
+  <h2>제작 견적 강도계산 검토</h2>
+  <div class="cp-sum">
+    <b>검토 결과</b>
+    <ul>
+      <li>셸·경판의 두께는 시스템이 견적용으로 대략 계산할 수 있을 것으로 보임</li>
+      <li>열교환기, 타워처럼 복잡한 건은 COMPRESS를 돌려 나온 PDF를 올려 반영함</li>
+      <li>실제 견적 자료로 시험하지 않은 상태임. 3~5건으로 정확도를 확인해야 함</li>
+    </ul>
+  </div>
+
+  <h3>1. 필요한 이유</h3>
+  <ul>
+    <li>제작은 강도에 따라 판재 두께가 달라지고, 두께에 따라 자재비가 달라짐</li>
+    <li>같은 크기의 판재도 8mm에서 10mm가 되면 중량이 25% 늘어남</li>
+    <li>데이터시트에는 셸 두께가 없고, 도면 없이 견적하는 건도 많음</li>
+    <li>COMPRESS는 압력용기의 부재별 필요 두께를 계산하는 강도계산 프로그램임</li>
+  </ul>
+
+  <h3>2. 견적 흐름</h3>
+  <div class="cp-flow">
+    <div class="cp-b"><b>데이터시트</b><small>도면이 있으면 도면의 두께를 씀</small></div>
+    <i aria-hidden="true">→</i>
+    <div class="cp-b ai"><b>조건 읽기</b><small>AI</small></div>
+    <i aria-hidden="true">→</i>
+    <div class="cp-b"><b>조건 확인·방법 선택</b><small>견적 담당자</small></div>
+    <i aria-hidden="true">→</i>
+    <div class="cp-two">
+      <div class="cp-b sys"><b>가. 시스템 간이 계산</b><small>셸·경판 두께 계산</small></div>
+      <div class="cp-b"><b>나. COMPRESS PDF 올리기</b><small>담당자가 돌리고 AI가 PDF를 읽음</small></div>
+    </div>
+    <i aria-hidden="true">→</i>
+    <div class="cp-b sys"><b>중량·자재비</b><small>03 물량·원가 산출</small></div>
+    <i aria-hidden="true">→</i>
+    <div class="cp-b"><b>견적서 작성</b><small>04</small></div>
+  </div>
+
+  <h3>3. 건별로 방법을 고름</h3>
+  <div class="cp-t"><table>
+    <thead><tr><th>구분</th><th>가. 시스템 간이 계산</th><th>나. COMPRESS PDF 올리기</th></tr></thead>
+    <tbody>
+      <tr><th>맞는 건</th><td>단순한 압력용기, 예가처럼 대략 금액만 필요한 건</td><td>열교환기, 타워, 금액이 큰 건</td></tr>
+      <tr><th>셸·경판</th><td>시스템이 계산함</td><td>PDF 값을 씀</td></tr>
+      <tr><th>나머지 부재</th><td>담당자가 입력함</td><td>PDF 값을 쓰고, PDF에 없는 부재는 담당자가 입력함</td></tr>
+      <tr><th>줄어드는 일</th><td>COMPRESS를 돌리는 일, 결과를 옮겨 적는 일</td><td>결과를 옮겨 적는 일</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>복잡한 부재를 COMPRESS로 계산하려면 보통 셸과 경판도 함께 넣음. 그래서 한 건 안에서 부재별로 나누지 않고 건별로 고름</li>
+    <li>간이 계산을 한 뒤 PDF를 올리면 PDF 값으로 바꾸고, 두 값의 차이를 보여 줌</li>
+  </ul>
+
+  <h3>4. 간이 계산 방법</h3>
+  <ol>
+    <li>AI가 데이터시트에서 설계압력, 설계온도, 내경, 재질, 부식여유, 용접효율을 읽음</li>
+    <li>담당자가 읽은 값을 확인하고 빠진 값을 채움</li>
+    <li>시스템이 정해진 공식으로 최소 두께를 계산하고, 시중 판재 두께로 올림</li>
+    <li>시스템이 두께로 중량과 자재비를 계산함</li>
+  </ol>
+  <div class="cp-ex">
+    <b>계산 예시 (내압을 받는 원통 셸, 숫자는 임의)</b>
+    <ul>
+      <li>조건: 압력 1.0MPa, 안쪽 반지름 500mm, 허용응력 138MPa, 용접효율 0.85, 부식여유 3mm</li>
+      <li>계산: 1.0 × 500 ÷ (138 × 0.85 − 0.6 × 1.0) + 3 = 약 7.3mm</li>
+      <li>선택: 8mm 판재</li>
+    </ul>
+  </div>
+  <ul>
+    <li>두께는 AI가 추정하지 않고 공식으로 계산함. 같은 조건이면 항상 같은 값이 나옴</li>
+    <li>결과는 '견적용 추정 두께'로 표시하고, 수주 후 설계에는 쓰지 않음</li>
+  </ul>
+
+  <h3>5. 부재별 가능 범위</h3>
+  <div class="cp-t"><table>
+    <thead><tr><th>부재·조건</th><th>간이 계산</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>내압을 받는 셸, 경판</td><td><b>가능</b></td><td>공식이 단순해 먼저 적용함</td></tr>
+      <tr><td>외압·진공 조건, 노즐 보강</td><td>나중에 검토</td><td>기준 차트와 추가 조건이 필요함</td></tr>
+      <tr><td>튜브시트, 플랜지, 바람·지진을 받는 지지부</td><td>제외</td><td>계산이 복잡해 COMPRESS 결과를 씀</td></tr>
+      <tr><td>배플 등 압력으로 두께를 정하지 않는 판재</td><td>해당 없음</td><td>도면·데이터시트 값이나 담당자 입력을 씀</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>6. 필요한 자료와 확인할 내용</h3>
+  <div class="cp-t"><table>
+    <thead><tr><th>확인할 곳</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>제작 견적 담당자</td><td><ul>
+        <li>같은 건의 데이터시트, COMPRESS PDF, 견적서 3~5건 (압력용기부터)</li>
+        <li>데이터시트만 받은 건은 견적할 때 COMPRESS를 매번 돌리는지, 두께를 대략 잡는지</li>
+        <li>용접효율과 부식여유를 보통 얼마로 넣는지, 두께를 얼마나 여유 있게 고르는지</li>
+        <li>제작 견적 중 단순한 압력용기가 얼마나 되는지</li>
+        <li>계산한 두께와 자재비의 차이를 어디까지 받아들일 수 있는지</li></ul></td></tr>
+      <tr><td>기술부</td><td><ul>
+        <li>계산 공식과 적용 범위가 맞는지</li>
+        <li>재질·온도별 허용응력표</li></ul></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section class="page" id="pg-dt" role="tabpanel" aria-labelledby="tab-dt">
+  <div class="desc"><ul style="margin:0;padding-left:20px">
+    <li>01·02와 04~07은 제작·공사·탱크가 함께 씀. 03만 <b>03-A 제작·공사</b>와 <b class="tk">03-B 탱크</b>로 나뉨</li>
+    <li>박스 안의 '→ 03'은 해당 단계로 이어진다는 뜻임</li>
+    <li>예가와 선작업 건도 같은 흐름을 씀. 예가는 받는 문서가 적을 뿐임. '선작업' 표시가 있는 건만 필요 없는 단계를 생략하고 넘어갈 수 있음</li>
+    <li>박스를 누르면 오른쪽에 주요 내용이 나옴</li>
+  </ul></div>
+  <div class="jump" id="jump"></div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--box);border-color:var(--box-bd)"></i>사람 작업</span>
+    <span><i class="sw" style="background:var(--ai-bg);border-color:var(--ai-bd)"></i>AI 처리</span>
+    <span><i class="sw" style="background:var(--sys-bg);border-color:var(--sys-bd)"></i>시스템 처리</span>
+    <span><i class="sw" style="background:var(--dec-bg);border-color:var(--dec-bd);transform:rotate(45deg) scale(.7)"></i>판단·승인</span>
+    <span><i class="sw" style="background:var(--ext-bg);border-color:var(--ext-bd);border-style:dashed"></i>시스템 밖 · 범위 밖</span>
+    <span><i class="ln" style="border-color:var(--flow)"></i>업무 흐름</span>
+    <span><i class="ln" style="border-color:var(--back)"></i>반려·되돌림</span>
+    <span><i class="ln" style="border-color:var(--extline)"></i>외부 소통 (메일·공문)</span>
+    <span><i class="ln" style="border-color:var(--ref);border-top-style:dotted"></i>참고 자료 사용</span>
+    <span><i class="sw" style="background:var(--tk-bg);border-color:var(--tk)"></i>탱크 전용 단계</span>
+    <span><i class="sw" style="background:var(--ins-bg);border-color:var(--ins)"></i>인사이트 DB</span>
+  </div>
+  <div class="wrap"><div class="board" id="b-current"></div></div>
+</section>
+
+<aside class="panel" id="panel" aria-hidden="true" aria-labelledby="pn-title">
+  <button class="x" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+  <div class="stage" id="pn-stage"></div>
+  <h2 id="pn-title"></h2>
+  <div class="chips" id="pn-chips"></div>
+  <h3>주요 내용</h3>
+  <ul id="pn-pts"></ul>
+  <div id="pn-chk"></div>
+  <div class="hint">Esc 또는 × 버튼으로 닫음</div>
+</aside>
+
+<script>
+const LW = 170, CW = 210, HH = 70, BW = 170, BH = 76, DW = 140, DH = 80;
+
+const LANES = [
+  {k:'ext', t:'발주처',        s:'외부 · 시스템 밖',     h:130, ext:true},
+  {k:'ven', t:'협력업체',      s:'외부 · 견적 회신',     h:120, ext:true},
+  {k:'sal', t:'영업',          s:'견적 담당 · 지원 담당', h:220},
+  {k:'exe', t:'영업임원',      s:'검토 · 10억 미만 승인', h:130},
+  {k:'ceo', t:'대표',          s:'10억 이상 · NEGO 결정', h:130},
+  {k:'ai',  t:'AI 처리',       s:'읽기·분석·초안',       h:140},
+  {k:'sys', t:'시스템',        s:'등록·저장·계산·이력',   h:140},
+  {k:'adm', t:'운영자',        s:'기준·데이터 관리',      h:130},
+  {k:'ins', t:'인사이트 DB',   s:'전체 단계 공통', h:140},
+  {k:'nxt', t:'실행예산 시스템', s:'다음 단계',           h:110, ext:true},
+];
+
+const CUR = {
+  colW: {0:400, 1:620, 2:430, 3:810, 4:470, 5:640, 6:450, 7:500},
+  nums: ['01','02','03-A','03-B','04','05','06','07'],
+  tank: 3,
+  cols: ['접수·등록','초기 분석·담당자 배정','제작·공사 : 세부 분석·물량·원가','탱크 : 사양·물량·업체 견적','견적서·승인','견적 제출·협상 (TBE · NEGO)','수주 결과','실행예산 인계·추가 견적'],
+  nodes: [
+    /* 01 */
+    {id:'E1', code:'EXT-RFQ', lane:'ext', col:0, ty:'ext', dx:-95, t:'RFQ 메일', s:'영업 공용 메일로 받음'},
+    {id:'S1', code:'SAL-RFQ', lane:'sal', col:0, dx:95, h:92, t:'분류 확인·등록', s:'지원 담당 · 선작업 표시<br>제작 / 공사 / 탱크 구분'},
+    {id:'I0', code:'AI-RFQ', lane:'ai', col:0, ty:'ai', dx:-95, w:150, h:88, t:'메일 읽기·분류', s:'메일 내용만 읽음<br>(문서는 02에서)'},
+    {id:'I1', code:'AI-FILE', lane:'ai', col:0, ty:'ai', dx:95, w:150, t:'받은 자료 정리', s:'날짜·메일 건별'},
+    {id:'X1', code:'SYS-PRJ', lane:'sys', col:0, ty:'sys', dx:50, h:88, t:'프로젝트 생성', s:'견적요청리뷰ID 발급<br>중복 후보 표시'},
+    {id:'A0', code:'ADM-USR', lane:'adm', col:0, dx:50, t:'사용자·역할 관리', s:'계정·역할·권한'},
+    /* 02 */
+    {id:'I2', code:'AI-INI', lane:'ai', col:1, ty:'ai', dx:-190, w:160, h:88, t:'초기 분석', s:'지원 담당 확인 후 시작<br>수주 중요도·공사 난이도'},
+    {id:'S2a', code:'SAL-SHR', lane:'sal', col:1, dx:-190, w:160, h:84, t:'공유·의견', s:'견적 담당자 전체<br>의견은 쓸 사람만'},
+    {id:'I2b', code:'AI-ASG', lane:'ai', col:1, ty:'ai', dx:0, w:150, t:'배정 1차안', s:'담당자 후보 제시'},
+    {id:'S2b', code:'SAL-ASG', lane:'sal', col:1, dx:0, w:160, h:84, t:'담당자 배정', s:'의견·진행 건수를 보고<br>사람이 정함'},
+    {id:'A1', code:'ADM-DIV', lane:'adm', col:1, dx:0, t:'업무 분장표', s:'고객사·공사별 담당'},
+    {id:'S2c', code:'SAL-REV', lane:'sal', col:1, dx:200, w:180, h:100, t:'분석 검토·보고서', s:'배정된 담당자 · 결재선 지정<br>보고 후 → 03-A 또는 03-B'},
+    {id:'I2c', code:'AI-RE', lane:'ai', col:1, ty:'ai', dx:165, w:150, h:84, t:'재분석·보고서 초안', s:'현설 자료·추가 항목<br>초기 검토 보고서'},
+    {id:'C2a', code:'EXE-INI', lane:'exe', col:1, ty:'dec', dx:238, w:130, t:'보고 검토'},
+    {id:'C2b', code:'CEO-INI', lane:'ceo', col:1, ty:'dec', dx:238, w:130, t:'보고'},
+    {id:'X2', code:'SYS-NOB', lane:'sys', col:1, ty:'sys', dx:243, w:126, h:88, t:'견적 제출 안 함', s:'어느 단계에서든<br>사유 남기고 마감'},
+    /* 03-A 제작·공사 */
+    {id:'V3', code:'VEN-CIV', lane:'ven', col:2, ty:'ext', dx:105, t:'협력업체 견적 회신', s:'견적서 파일'},
+    {id:'S3a', code:'SAL-ANL', lane:'sal', col:2, dx:-100, h:84, t:'분석 결과 확인', s:'빠진 것·맞지 않는 것<br>정리, 발주처 질의'},
+    {id:'S3b', code:'SAL-VEN', lane:'sal', col:2, dx:105, h:84, t:'협력업체 견적 등록', s:'견적서를 올리면<br>AI가 품목·단가를 읽음'},
+    {id:'I3a', code:'AI-ANL', lane:'ai', col:2, ty:'ai', dx:-100, w:160, h:84, t:'세부 분석', s:'세부 체크리스트 기준<br>전체 문서'},
+    {id:'I3b', code:'AI-QTY', lane:'ai', col:2, ty:'ai', dx:105, w:170, h:92, t:'물량·원가 산출', s:'BM 기준 · 도면은 비교용<br>→ 04 견적서 작성'},
+    {id:'X3', code:'SYS-STR', lane:'sys', col:2, ty:'sys', dx:0, w:160, h:88, t:'제작 강도계산', s:'시스템 간이 계산 또는<br>COMPRESS PDF'},
+    {id:'A2', code:'ADM-DB', lane:'adm', col:2, dx:105, t:'단가·기준 DB', s:'단가·공수·요율'},
+    /* 03-B 탱크 */
+    {id:'I4a', code:'AI-TSP', lane:'ai', col:3, ty:'ai', dx:-325, w:134, h:84, t:'사양·범위 추출', s:'형식·크기·재질·두께<br>포함·제외 범위'},
+    {id:'S4a', code:'TNK-SPC', lane:'sal', col:3, dx:-300, w:160, h:84, t:'사양·물량 확정', s:'02 보고 후 시작<br>PLATE 물량·견적 범위'},
+    {id:'X4c', code:'SYS-TDC', lane:'sys', col:3, ty:'sys', dx:-285, w:170, h:92, t:'직접비 산출', s:'자재·설계·현장관리·설치<br>→ 04 견적서 작성'},
+    {id:'S4b', code:'TNK-PKG', lane:'sal', col:3, dx:-105, w:160, h:84, t:'외주 패키지 나누기', s:'분야별로 묶고<br>승인 업체 확인'},
+    {id:'A3', code:'ADM-AVL', lane:'adm', col:3, dx:-105, h:84, t:'승인 업체 목록', s:'발주처 AVL<br>회사 협력업체 등급'},
+    {id:'I4b', code:'AI-TRQ', lane:'ai', col:3, ty:'ai', dx:90, w:150, h:84, t:'요청 메일 초안', s:'패키지별<br>첨부 문서 선택'},
+    {id:'S4c', code:'TNK-RFQ', lane:'sal', col:3, dx:90, w:160, h:84, t:'업체에 견적 요청', s:'담당자가 확인 후 발송<br>승인 업체 우선'},
+    {id:'V4', code:'VEN-TNK', lane:'ven', col:3, ty:'ext', dx:185, w:230, t:'업체 견적 회신', s:'패키지별 견적서'},
+    {id:'X4a', code:'SYS-TCL', lane:'sys', col:3, ty:'sys', dx:145, w:150, h:80, t:'회신 모으기', s:'업체별 회신·마감 관리'},
+    {id:'I4c', code:'AI-TCP', lane:'ai', col:3, ty:'ai', dx:270, w:130, h:92, t:'견적서 읽기', s:'같은 항목으로 맞춤<br>이상 가격 표시'},
+    {id:'X4b', code:'SYS-TOP', lane:'sys', col:3, ty:'sys', dx:322, w:150, h:88, t:'업체 조합 비교', s:'항목별 최적가<br>승인 업체만 / 외 포함'},
+    {id:'S4d', code:'TNK-SEL', lane:'sal', col:3, dx:302, w:176, h:92, t:'업체·금액 선정', s:'범위 차이 확인 후 확정<br>→ 04 견적서 작성'},
+    {id:'A4', code:'ADM-TPR', lane:'adm', col:3, dx:322, w:150, t:'회신 단가 저장', s:'→ 단가·기준 DB'},
+    /* 04 */
+    {id:'S5a', code:'SAL-DOC', lane:'sal', col:4, dx:-118, w:160, h:84, t:'부가 서류 확인', s:'AI 초안을<br>담당자가 확인·수정'},
+    {id:'S5', code:'SAL-EST', lane:'sal', col:4, dx:112, w:200, h:104, t:'견적서 작성', s:'원가 내역서 / 제출 견적서<br>마진 붙인 곳 메모<br>(03-A · 03-B 공통)'},
+    {id:'C5a', code:'EXE-EST', lane:'exe', col:4, ty:'dec', dx:112, w:150, h:88, t:'견적 검토<br>·승인?'},
+    {id:'C5b', code:'CEO-EST', lane:'ceo', col:4, ty:'dec', dx:112, w:150, h:88, t:'견적<br>최종 승인?'},
+    {id:'I5a', code:'AI-DOC', lane:'ai', col:4, ty:'ai', dx:-118, w:160, h:84, t:'부가 서류 초안', s:'샘플 양식에 맞춰<br>공사 내용 작성'},
+    {id:'I5b', code:'AI-SUM', lane:'ai', col:4, ty:'ai', dx:72, w:130, t:'견적서 요약', s:'임원·대표 검토용'},
+    {id:'X5', code:'SYS-FIX', lane:'sys', col:4, ty:'sys', dx:140, w:160, t:'승인본·원가 고정', s:'이후 변경은 이력으로'},
+    {id:'A5', code:'ADM-FRM', lane:'adm', col:4, dx:-118, t:'회사 샘플 양식', s:'품질에서 한 번 검증'},
+    /* 05 */
+    {id:'S6a', code:'SAL-SUB', lane:'sal', col:5, dx:-220, w:150, h:88, t:'견적 제출', s:'첫 제출과<br>모든 재제출'},
+    {id:'E6a', code:'EXT-TBE', lane:'ext', col:5, ty:'ext', dx:0, w:170, t:'기술평가 (TBE)', s:'질의·회의'},
+    {id:'E6b', code:'EXT-NEG', lane:'ext', col:5, ty:'ext', dx:210, w:170, t:'가격 협상 (NEGO)', s:'금액 조정 요청'},
+    {id:'S6b', code:'SAL-TBE', lane:'sal', col:5, dx:0, w:176, h:92, t:'TBE 대응', s:'TBE Sheet 등록<br>기술·물량·원가 직접 반영'},
+    {id:'S6c', code:'SAL-NEG', lane:'sal', col:5, dx:210, w:176, h:92, t:'NEGO 대응', s:'요청 등록 → 대표 결정 후<br>견적서 수정'},
+    {id:'C6a', code:'EXE-TBE', lane:'exe', col:5, ty:'dec', dx:0, w:150, h:88, t:'변경 금액<br>승인?'},
+    {id:'C6b', code:'CEO-TBE', lane:'ceo', col:5, ty:'dec', dx:0, w:150, h:88, t:'변경 금액<br>승인?'},
+    {id:'C6c', code:'CEO-NEG', lane:'ceo', col:5, ty:'dec', dx:210, w:160, h:92, t:'NEGO<br>금액 결정'},
+    {id:'I6', code:'AI-TBE', lane:'ai', col:5, ty:'ai', dx:60, w:180, h:92, t:'TBE Sheet 읽기', s:'요구 항목 · 예전 견적 찾기<br>→ TBE 대응에서 확인'},
+    {id:'X6', code:'SYS-SUB', lane:'sys', col:5, ty:'sys', dx:-190, w:200, h:92, t:'제출 이력', s:'회차별 금액 변동<br>TBE / NEGO / TBE+NEGO 구분'},
+    /* 06 */
+    {id:'E7', code:'EXT-RES', lane:'ext', col:6, ty:'ext', dx:-108, t:'수주 결과 확인', s:'계약서·연락·미선정 메일'},
+    {id:'S7a', code:'SAL-RES', lane:'sal', col:6, dx:-108, h:92, t:'수주 결과 입력', s:'지원 담당<br>제출 2주 뒤 알림'},
+    {id:'S7b', code:'SAL-LOS', lane:'sal', col:6, dx:112, h:92, t:'수주·실주 원인 입력', s:'실주: 항목 선택 + 한 줄 평<br>수주: 한 줄 평 (선택)'},
+    {id:'I7', code:'AI-RES', lane:'ai', col:6, ty:'ai', dx:112, w:160, h:84, t:'결과 분석', s:'고른 원인과<br>한 줄 평을 바탕으로'},
+    {id:'X7', code:'SYS-RES', lane:'sys', col:6, ty:'sys', dx:-108, t:'결과 저장', s:'수주 / 실주 / 유찰·취소'},
+    /* 인사이트 DB */
+    {id:'D1', code:'INS-SPC', lane:'ins', col:1, ty:'ins', dx:-190, w:180, h:92, t:'구매사 스펙 정보', s:'미리 등록해 첫 분석부터 사용<br>→ 02 분석 · 03 세부 분석'},
+    {id:'D2', code:'INS-CHR', lane:'ins', col:1, ty:'ins', dx:165, w:190, h:92, t:'구매사 특징', s:'미리 등록 + 담당자 의견<br>→ 02 분석·배정 · 04'},
+    {id:'D3', code:'INS-FIX', lane:'ins', col:2, ty:'ins', dx:-100, w:190, h:92, t:'사람이 수정한 내역', s:'분석·산출값 수정과 사유<br>→ 다음 분석 · 재산출'},
+    {id:'D5', code:'INS-RES', lane:'ins', col:6, ty:'ins', dx:112, w:190, h:92, t:'수주·실주 분석', s:'원인·한 줄 평·AI 분석<br>→ 02 · 03 · 04 요약'},
+    /* 07 */
+    {id:'X8', code:'SYS-HND', lane:'sys', col:7, ty:'sys', dx:-140, w:180, h:92, t:'인계 패키지 생성', s:'견적서·원가 내역서<br>마진 메모·계약서'},
+    {id:'N8', code:'NXT-BUD', lane:'nxt', col:7, ty:'out', dx:-140, t:'실행예산 편성', s:'견적 AI 범위 밖'},
+    {id:'E8', code:'EXT-REV', lane:'ext', col:7, ty:'ext', dx:-140, t:'수주 후 개정 문서', s:'범위·수량 변경'},
+    {id:'S8', code:'SAL-ADD', lane:'sal', col:7, dx:-140, h:92, t:'추가 견적 등록', s:'원래 프로젝트에 연결<br>원래 담당자가 진행'},
+    {id:'S8a', code:'SAL-AMD', lane:'sal', col:7, dx:120, dy:-50, w:190, h:80, t:'원계약 변경', s:'당초 / 변경 / 증감 표시<br>→ 03 바뀐 부분만 산출'},
+    {id:'S8b', code:'SAL-SEP', lane:'sal', col:7, dx:120, dy:50, w:190, h:80, t:'별도 계약', s:'추가분만 견적<br>→ 03 추가분 산출'},
+  ],
+  edges: [
+    ['E1','I0',  {m:'v', ox:-95, st:'ext', l:'메일', rside:1}],
+    ['I0','I1',  {m:'h', l:''}],
+    ['I1','S1',  {m:'v', ox:130, l:'1차 분류'}],
+    ['S1','X1',  {m:'v', ox:12, l:'등록', lside:1}],
+    ['A0','X1',  {m:'v', ox:50, st:'ref', l:''}],
+    ['X1','I2',  {m:'gr', l:''}],
+    ['I2','S2a', {m:'v', ox:-190, l:'알림', rside:1}],
+    ['S2a','S2b',{m:'h', l:''}],
+    ['I2b','S2b',{m:'v', ox:0, l:'후보'}],
+    ['A1','I2b', {m:'v', ox:0, st:'ref', l:'담당 기준'}],
+    ['S2b','S2c',{m:'h', l:''}],
+    ['S2c','I2c',{m:'v', ox:125, l:'재분석 요청', lside:1, ly:-70}],
+    ['I2c','S2c',{m:'v', ox:150, l:'', ly:0}],
+    ['S2c','C2a',{m:'v', ox:238, l:'상신'}],
+    ['C2a','C2b',{m:'v', ox:238, l:'10억 이상'}],
+    ['C2b','X2', {m:'v', ox:270, l:'안 낼 때', lside:1, ly:-45}],
+    ['S2c','I3a',{m:'gr', l:''}],
+    ['I3a','S3a',{m:'v', ox:-75, l:'분석 결과', rside:1}],
+    ['S3a','I3a',{m:'v', ox:-125, st:'back', l:'재분석'}],
+    ['I3a','I3b',{m:'h', l:''}],
+    ['I3a','X3',{m:'v', ox:-50, l:''}],
+    ['X3','I3b',{m:'v', ox:50, l:''}],
+    ['V3','S3b', {m:'v', ox:105, st:'ext', l:''}],
+    ['S3b','I3b',{m:'v', ox:105, l:'업체 단가'}],
+    ['A2','I3b', {m:'v', ox:105, st:'ref', l:'단가'}],
+    ['I4a','S4a',{m:'v', ox:-325, l:'추출 결과', rside:1, ly:-40}],
+    ['S4a','X4c',{m:'v', ox:-234, l:'확정 물량', rside:1}],
+    ['S4a','S4b',{m:'h', l:''}],
+    ['A3','S4b', {m:'v', ox:-105, st:'ref', l:'승인 업체', rside:1}],
+    ['S4b','S4c',{m:'h', l:''}],
+    ['I4b','S4c',{m:'v', ox:90, l:'초안', lside:1}],
+    ['S4c','V4', {m:'v', ox:110, st:'ext', l:'요청', lside:1}],
+    ['V4','X4a', {m:'v', ox:188, st:'ext', l:'회신', ly:40}],
+    ['X4a','I4c',{m:'v', ox:213, l:''}],
+    ['I4c','X4b',{m:'v', ox:290, l:''}],
+    ['X4b','S4d',{m:'v', ox:362, l:'비교안', lside:1, ly:-95}],
+    ['X4b','A4', {m:'v', ox:322, st:'ref', l:''}],
+    ['A5','I5a', {m:'v', ox:-118, st:'ref', l:'양식', rside:1}],
+    ['I5a','S5a',{m:'v', ox:-118, l:'초안', rside:1}],
+    ['S5a','S5', {m:'h', l:''}],
+    ['S5','C5a', {m:'v', ox:135, l:'상신'}],
+    ['C5a','S5', {m:'v', ox:85, st:'back', l:'반려', lside:1}],
+    ['C5a','C5b',{m:'v', ox:112, l:'10억 이상'}],
+    ['I5b','C5b',{m:'v', ox:80, l:'요약', lside:1}],
+    ['C5b','X5', {m:'v', ox:158, l:'승인'}],
+    ['C5a','S6a',{m:'gr', l:''}],
+    ['C5b','S6a',{m:'gr', l:'승인 후 제출', ly:-20}],
+    ['S6a','X6', {m:'v', ox:-220, l:'회차 기록', ly:60}],
+    ['E6a','S6b',{m:'v', ox:0, st:'ext', l:'질의', ly:-45}],
+    ['E6b','S6c',{m:'v', ox:210, st:'ext', l:'요청', ly:-45}],
+    ['S6b','S6a',{m:'hl', l:'답변만'}],
+    ['S6c','S6a',{m:'over', ox:210, ox2:-220, oy:22, l:'대표 결정 후 재제출', lx:110}],
+    ['S6b','I6', {m:'v', ox:84, l:'Sheet', ly:20}],
+    ['S6b','C6a',{m:'v', ox:0, l:'금액이 바뀔 때', lside:1}],
+    ['C6a','S6a',{m:'lu', ox:-165, l:''}],
+    ['C6b','S6a',{m:'lu', ox:-165, l:'승인 후 제출', ly:20, rside:1}],
+    ['C6a','C6b',{m:'v', ox:0, l:'10억 이상'}],
+    ['S6c','C6c',{m:'v', ox:225, l:'모든 건'}],
+    ['C6c','S6c',{m:'v', ox:190, l:'정한 금액', lside:1, ly:-20}],
+    ['E7','S7a', {m:'v', ox:-108, st:'ext', l:''}],
+    ['S7a','S7b',{m:'h', l:''}],
+    ['S7a','X7', {m:'v', ox:-108, l:'상태', rside:1}],
+    ['S7b','I7', {m:'v', ox:92, l:'원인', lside:1}],
+    ['I7','S7b', {m:'v', ox:135, l:'초안 확인'}],
+    ['I7','D5',  {m:'v', ox:112, l:'확인된 내용', ly:40}],
+    ['D1','I2',  {m:'v', ox:-190, st:'ref', l:'최신 스펙', rside:1}],
+    ['D2','I2c', {m:'v', ox:165, st:'ref', l:'구매사 특징', lside:1}],
+    ['I3a','D3', {m:'v', ox:-100, st:'ref', l:'수정 내역', rside:1}],
+    ['X7','X8',  {m:'h', l:'수주 시 인계'}],
+    ['X8','N8',  {m:'v', ox:-140, l:'인계'}],
+    ['E8','S8',  {m:'v', ox:-140, st:'ext', l:''}],
+    ['S8','S8a', {m:'el', l:''}],
+    ['S8','S8b', {m:'el', l:''}],
+  ],
+};
+
+const INFO = {
+  'EXT-RFQ': {who:'외부 (발주처)', pts:['발주처가 메일로 견적을 요청함','개인 메일로 받은 건은 영업 공용 메일로 전달해 한곳에서 받음']},
+  'AI-RFQ': {who:'AI', pts:['[GWS 도입 전제] 공용 메일을 읽어 RFQ인지 가려내고 내용을 요약함','제목과 본문만 읽음. 첨부 문서는 02 초기 분석에서 읽음','제작 / 공사 / 탱크, 품목, 예가 / 본입찰을 1차로 구분함','AI가 먼저 분류하고, 맞지 않는 것은 키워드를 추가해 보완함','마감일과 현설 일정은 메일에 적혀 있을 때만 채우고, 없으면 빈칸으로 둠','질의회신·정정공고처럼 기존 건에 관한 메일은 해당 프로젝트에 연결함']},
+  'AI-FILE': {who:'AI', pts:['[GWS 도입 전제] 첨부 파일을 꺼내 날짜와 메일 건별로 정리함','메일로 오지 않은 자료는 지원 담당이 직접 올림']},
+  'SAL-RFQ': {who:'영업 지원 담당', pts:['메일로 자동 등록된 건은 \'확인 대기\'로 두고, 확인하기 전에는 분석하지 않음','확인할 때 하나를 고름: 일반 견적 / 선작업 / 기존 건의 메일 / 견적 요청이 아님','일반 견적: 초기 분석을 시작함','예가도 본입찰과 같은 흐름으로 진행함. 받는 문서가 적을 뿐이라, 받은 문서로 분석하고 산출함','예가를 낸 뒤 본입찰 요청이 오면 기존 프로젝트에 연결함','선작업: 프로젝트에 선작업 표시를 붙임. 화면과 흐름은 일반 견적과 같고, 분석은 자동으로 시작하지 않음','선작업 표시가 있는 건만 초기 분석, 담당자 배정, 세부 분석, 원가 산출, 승인을 생략하고 넘어갈 수 있음','생략한 단계는 \'생략\'으로 표시되고, 필요하면 돌아가서 진행할 수 있음','기존 건의 메일: 새로 만들지 않고 기존 프로젝트에 연결함','견적 요청이 아님: 등록을 취소함','자동 등록되지 않은 건과 미리 알게 된 선작업은 직접 등록함. 나중에 메일이 오면 기존 프로젝트에 연결함','메일만으로 구분하기 어려운 건은 \'확인 필요\'로 표시되고 지원 담당이 정함 (예: 도면의 크기를 봐야 하는 Vessel / Tank)','여기서 나눈 구분에 따라 03에서 제작·공사와 탱크로 갈라짐','담당자는 여기서 정하지 않고 02에서 배정함','받은 RFQ는 모두 등록함']},
+  'SYS-PRJ': {who:'시스템', pts:['프로젝트를 만들고 견적요청리뷰ID를 발급함','진행 중인 건과 비교해 중복 후보를 표시함. 후보에 없으면 직접 검색해 연결함','받은 자료를 프로젝트 문서함으로 옮김']},
+  'ADM-USR': {who:'운영자', pts:['사용자 계정과 역할, 권한을 관리함','결재선 지정에 쓰는 부서·직급 정보를 관리함']},
+
+  'AI-INI': {who:'AI', pts:['지원 담당이 일반 견적으로 확인하면 짧게 분석함','선작업 건은 생략할 수 있고, 담당자가 요청할 때만 분석함','초기 체크리스트 기준: 공사 규모, 지역, 공기, 리스크, 예산, 고객사','수주 중요도와 공사 난이도를 따로 표시함','01에서 빈칸이던 마감일·현설 일정을 문서에서 찾아 채움. 메일과 날짜가 다르면 둘 다 보여 줌','인사이트 DB의 구매사 최신 스펙과 특징을 함께 봄']},
+  'SAL-SHR': {who:'견적 담당자 전체', pts:['초기 분석 결과를 견적 담당자 모두에게 알림','누구나 보고 의견을 남길 수 있음. 의견은 쓸 사람만 씀']},
+  'AI-ASG': {who:'AI', pts:['업무 분장표와 구매사 특징을 바탕으로 담당자 후보를 제시함','한 명을 자동으로 정하지 않음','공사 유형이 겹치거나 고객사를 여러 명이 맡는 경우가 있기 때문임']},
+  'SAL-ASG': {who:'배정하는 사람 (영업)', pts:['AI 후보, 담당자들의 의견, 담당자별 진행 건수를 보고 정함','결과를 담당자와 지원 담당에게 알림','배정된 담당자 한 명이 끝까지 견적함','이후 이 건과 관련된 메일은 담당자에게 자동으로 전달됨']},
+  'ADM-DIV': {who:'운영자', pts:['고객사와 공사 유형별 담당자를 정리한 표','배정 1차안의 기준으로 씀']},
+  'SAL-REV': {who:'배정된 견적 담당자', pts:['초기 분석을 검토하고 부족하면 재분석을 요청함','현장설명회에 다녀오면 받은 자료와 들은 내용을 추가함','AI가 쓴 초기 검토 보고서 초안을 확인·수정해 상신함','상신할 때 결재선을 지정함','10억 미만은 임원, 10억 이상은 대표까지 보고한 뒤 03으로 넘어감','제작·공사는 03-A, 탱크는 03-B로 진행함']},
+  'AI-RE': {who:'AI', pts:['담당자가 고른 추가 항목과 현설 자료로 2차 분석함','인사이트 DB의 수주·실주 분석과 사람이 수정한 내역을 참고함','초기 검토 보고서 초안을 작성함']},
+  'SYS-NOB': {who:'견적 담당자 (선택), 시스템 (마감)', pts:['견적을 내지 않기로 하면 \'견적 제출 안 함\'으로 마감함','02뿐 아니라 견적을 제출하기 전이면 어느 단계에서든 마감할 수 있음','사유를 한 줄로 남김','실주로 세지 않고, 수주·실주 분석과 2주 알림에서 제외함','다시 진행하게 되면 마감을 풀고 이어서 진행함']},
+  'EXE-INI': {who:'영업임원', pts:['초기 검토 보고서를 검토함','예상 금액 10억 미만은 여기서 03으로 넘어감']},
+  'CEO-INI': {who:'대표', pts:['예상 금액 10억 이상인 건을 보고받음','견적 금액을 정하는 수주전략회의는 04에서 진행함']},
+
+  'AI-ANL': {who:'AI', pts:['담당자가 요청하면 전체 문서를 세부 체크리스트 기준으로 분석함','산출 조건, 견적서 조건, 확인이 필요한 내용으로 나눠 정리함','인사이트 DB의 구매사 스펙과 비교해 다른 점을 표시함','결과마다 근거 문서와 위치를 표시함','문서가 바뀌면 바뀐 부분을 다시 분석함']},
+  'SAL-ANL': {who:'견적 담당자', pts:['분석 결과를 확인하고, 문서끼리 맞지 않거나 빠진 내용을 정리함','내부에서 정하거나 발주처에 질의함','부족하면 재분석을 요청함']},
+  'VEN-CIV': {who:'외부 (협력업체)', pts:['담당자의 견적 요청에 업체가 견적서를 보냄','승인 업체 목록(AVL)이 있으면 목록에 있는 업체에 요청함']},
+  'SAL-VEN': {who:'견적 담당자', pts:['업체에게 받은 견적서를 올리면 AI가 품목과 단가를 읽음','담당자가 확인한 단가를 원가 산출에 씀']},
+  'AI-QTY': {who:'AI (읽기), 시스템 (계산)', pts:['BM 물량을 기준으로 함','도면 물량은 비교용으로만 쓰고, BM과 차이가 큰 항목을 표시함','BM 없이 ISO 도면만 있으면 도면 물량에 약 5%를 더함','도면 비교가 안 되어도 BM만으로 끝까지 진행할 수 있음','단가·공수를 적용해 자재비, 인건비, 경비를 계산함','제작은 간접비 폭이 작아 인건비 쪽에 넣음','TBE로 범위가 크게 바뀐 경우에만 담당자가 다시 산출을 요청함','다시 산출할 때 인사이트 DB의 수정 내역과 수주·실주 분석을 참고함']},
+  'SYS-STR': {who:'견적 담당자 (확인·방법 선택), 시스템 (계산)', pts:['제작 건만 해당함. 강도에 따라 판재 두께와 자재비가 달라짐','도면에 두께가 있으면 그 값을 씀','단순한 압력용기는 시스템이 셸·경판 두께를 견적용으로 대략 계산함','열교환기, 타워처럼 복잡한 건은 담당자가 COMPRESS를 돌려 PDF를 올리고, AI가 부재별 재질과 두께를 읽음','어느 방법을 쓸지는 담당자가 건별로 고름','PDF를 올리면 간이 계산 값 대신 PDF 값을 씀','자세한 내용은 제작 강도계산 검토 탭에 있음']},
+  'ADM-DB': {who:'운영자', pts:['자재 단가, 노임, 공수 기준, 요율을 관리함','계산에 쓰는 값이라 인사이트 DB와 따로 둠','물가협회 단가는 참고용으로 씀','비슷한 공사의 실행 비용이 넘쳤으면 요율 조정을 제안함. 바꿀지는 사람이 정함']},
+
+  'AI-TSP': {who:'AI', pts:['데이터시트, 시방서, 장비 목록을 읽음','탱크별 형식, 크기, 용량, 재질, 두께를 표로 만듦','견적 범위를 포함 / 제외 / 확인으로 나눔']},
+  'TNK-SPC': {who:'배정된 탱크 견적 담당자', pts:['AI가 뽑은 사양과 범위를 확인함','PLATE 물량과 견적 범위를 확정함','문서끼리 맞지 않거나 빠진 내용은 내부에서 정하거나 발주처에 질의함','이 내용을 기준으로 외주 패키지를 나눔']},
+  'SYS-TDC': {who:'시스템 (계산), 탱크 견적 담당자 (확인)', pts:['회사가 직접 하는 자재, 설계, 현장관리, 설치 비용을 계산함','확정한 물량에 단가·기준 DB의 단가와 요율을 적용함','담당자가 확인한 직접비를 외주비와 합쳐 04 견적서로 넘김']},
+  'TNK-PKG': {who:'탱크 견적 담당자', pts:['견적 범위를 분야별 외주 패키지로 나눔','패키지마다 발주처 승인 업체를 확인함','회사가 직접 하는 자재·설계·현장관리·설치는 직접비로 따로 계산함']},
+  'ADM-AVL': {who:'운영자', pts:['발주처별 승인 업체 목록(AVL)을 버전별로 관리함','회사 협력업체의 지정 등급을 함께 보여 줌']},
+  'AI-TRQ': {who:'AI', pts:['패키지별로 필요한 첨부 문서를 고름','견적 요청 메일 초안을 작성함']},
+  'TNK-RFQ': {who:'탱크 견적 담당자', pts:['요청할 업체와 메일 초안을 확인한 뒤 발송함','승인 업체에 먼저 요청함','승인 업체가 아닌 곳은 따로 표시함']},
+  'VEN-TNK': {who:'외부 (협력업체)', pts:['업체가 패키지별 견적서를 보냄']},
+  'SYS-TCL': {who:'시스템', pts:['업체별 회신 여부와 마감을 관리함','회신받은 견적서를 프로젝트에 모음']},
+  'AI-TCP': {who:'AI', pts:['업체마다 다른 견적서를 읽어 같은 항목으로 맞춤','다른 업체와 차이가 큰 가격을 표시함','업체가 빼고 낸 범위를 표시함']},
+  'SYS-TOP': {who:'시스템', pts:['항목별로 가장 유리한 업체를 조합해 금액을 비교함','승인 업체만 쓴 안과, 승인 업체가 아닌 곳까지 포함한 안을 나눠 보여 줌','업체 한 곳에 모두 맡기는 경우와도 비교함']},
+  'TNK-SEL': {who:'탱크 견적 담당자', pts:['업체별 범위 차이를 확인하고 업체와 금액을 확정함','승인 업체가 아닌 곳을 쓰면 발주처 승인 요청이 필요함','확정한 외주비와 직접비를 04 견적서로 넘김']},
+  'ADM-TPR': {who:'시스템 저장 (운영자 관리)', pts:['업체가 회신한 단가를 날짜와 함께 단가·기준 DB에 저장함','다음 견적에서 최근 시세로 참고함']},
+
+  'SAL-EST': {who:'견적 담당자', pts:['03-A의 물량·원가 또는 03-B의 외주비·직접비를 검토함. 이상하면 다시 산출을 요청함','원가 내역서(내부용)와 제출 견적서(발주처용)를 나눠 작성함','이익을 붙인 항목에는 어디에 붙였는지 메모함. 이 메모는 실행예산으로 이어짐','발주처 양식이 있으면 같은 내용으로 채움','선작업 건에서 원가 산출을 생략하면 작성한 견적서 파일을 직접 올림. 임시 견적서도 있으면 함께 올림']},
+  'AI-SUM': {who:'AI', pts:['견적서를 임원·대표 검토용 한 장으로 요약함','비슷한 견적의 수주·실주 분석을 함께 보여 줌','요약만 하고 승인에는 관여하지 않음']},
+  'EXE-EST': {who:'영업임원', pts:['10억 미만은 여기서 승인함','10억 이상은 검토 후 대표에게 올림','10억 기준은 02의 예상 금액이 아니라 04에서 작성한 견적 금액으로 봄','선작업 건은 서면이나 구두로 이미 확인받았으면 승인을 생략할 수 있음. 누가 확인했는지 한 줄로 남김']},
+  'CEO-EST': {who:'대표', pts:['10억 이상인 건을 승인함','수주전략회의에서 정한 금액과 결정 내용을 반영함','회의는 지금처럼 진행하고, 시스템에는 결과만 남김']},
+  'SYS-FIX': {who:'시스템', pts:['승인된 견적서와 원가를 고정함','NEGO로는 원가가 바뀌지 않음','TBE로 물량이나 기술이 바뀌면 담당자가 견적서와 원가 내역서를 함께 고치고 새 회차로 남김. 이전 회차는 그대로 둠']},
+  'ADM-FRM': {who:'운영자 (품질 부서 검증)', pts:['안전관리계획서, 품질보증계획서 등의 회사 샘플 양식을 등록함','양식은 품질에서 한 번 검증함. 견적마다 다시 검증받지 않음']},
+  'AI-DOC': {who:'AI', pts:['RFQ에 적힌 제출 서류 목록을 확인함','회사 샘플 양식에 맞춰 초안을 작성함','양식의 문구는 두고, 공사에 따라 달라지는 내용만 작성해 표시함']},
+  'SAL-DOC': {who:'견적 담당자', pts:['AI 초안을 확인하고 수정함','견적서와 함께 제출함']},
+
+  'SAL-SUB': {who:'견적 담당자, 영업 지원 담당', pts:['구매 시스템, 메일, 밀봉 방식으로 제출함','승인된 견적서만 제출함. TBE 답변만 하는 경우는 승인 없이 제출함','첫 제출과 이후 재제출을 모두 회차로 남김','지원 담당이 제출 여부를 확인함']},
+  'EXT-TBE': {who:'외부 (발주처)', pts:['제출한 견적에 대해 발주처가 기술 내용을 묻고 평가함','탈락하면 바로 06으로 넘어감']},
+  'EXT-NEG': {who:'외부 (발주처)', pts:['발주처가 금액 조정을 요청함','기술평가 없이 NEGO만 여러 번 하는 경우도 있음']},
+  'SAL-TBE': {who:'견적 담당자', pts:['질의에 답변하고 TBE Sheet를 올림. 개정되면 다시 올림','AI가 정리한 요구 항목과 예전 견적을 보고 반영할지 정함','기술 추가, 물량 추가로 바뀌는 금액을 직접 고침. 원가 내역서도 함께 고침','고친 값으로 시스템이 합계를 다시 계산하고 이전 회차와의 차이를 보여 줌','금액이 바뀌면 승인받은 뒤 다시 제출함. 답변만 하는 경우는 승인 없이 기록함','범위가 크게 바뀐 경우에만 03에서 다시 산출함','TBE와 NEGO의 순서는 시스템에서 정하지 않음','공사는 보통 TBE를 마친 뒤 NEGO를 함','제작은 TBE와 NEGO를 함께 진행함'], chk:['제작의 TBE·NEGO 실제 진행 순서']},
+  'SAL-NEG': {who:'견적 담당자', pts:['발주처의 NEGO 요청을 받아 등록함','대표가 정한 금액으로 견적서를 고쳐 다시 제출함','TBE와 NEGO가 함께 온 경우 TBE를 먼저 반영한 뒤 대표에게 올림']},
+  'EXE-TBE': {who:'영업임원', pts:['TBE로 금액이 바뀐 견적을 승인함','10억 이상은 대표에게 올림']},
+  'CEO-TBE': {who:'대표', pts:['TBE로 금액이 바뀐 10억 이상 견적을 승인함']},
+  'CEO-NEG': {who:'대표', pts:['NEGO 금액은 견적 금액과 상관없이 모두 대표가 정함','대표의 결정이 곧 승인임','발주처 요청 내용, 현재 금액, 원가, 영업이익(%), 가격 변동을 함께 보여 줌']},
+  'AI-TBE': {who:'AI', pts:['담당자가 올린 TBE Sheet를 읽고 요구 항목을 정리함','비슷한 항목이 있는 예전 견적을 찾아 보여 줌','예전 견적은 시스템을 쓰면서 쌓인 견적에서만 찾음','예전 금액은 참고로만 보여 주고 견적서에 자동으로 넣지 않음','반영할지는 담당자가 정함']},
+  'SYS-SUB': {who:'시스템', pts:['회차마다 견적서, 제출일, 금액 변동을 저장함','사유는 남길 말이 있을 때만 메모함','회차를 TBE / NEGO / TBE+NEGO로 구분함','공사는 TBE로 바뀐 금액과 NEGO로 깎인 금액이 따로 보임','TBE+NEGO 회차는 합친 변동 금액으로 남김','목록에 \'2차 · TBE\', \'3차 · NEGO\'처럼 표시함']},
+
+  'EXT-RES': {who:'외부 (발주처)', pts:['계약서가 오거나, 담당자에게 연락이 오거나, 미선정 메일로 결과를 알게 됨','통보가 없는 건도 있음','최종 제출 뒤 보통 1~2주가 걸림']},
+  'SAL-RES': {who:'영업 지원 담당', pts:['수주 / 실주 / 유찰·취소 상태를 입력함','마지막 제출 후 2주가 지나도 입력이 없으면 담당자와 지원 담당에게 알림','알림에는 진행 중 / 수주 / 실주 / 모름 중에서 고름','\'모름\'은 실주로 세지 않고 따로 둠','수주하면 계약서 등 수주 문서를 등록함']},
+  'SAL-LOS': {who:'견적 담당자', pts:['실주: 원인을 고르고 한 줄 평을 적음','수주: 남길 말이 있을 때만 한 줄 평을 적음','실주 원인 항목: 기술평가, 가격, 경쟁률, 모름 등','1위 업체와 금액은 알 때만 적음','AI 분석 초안을 확인함. 결재는 없고 임원과 대표는 조회함']},
+  'AI-RES': {who:'AI', pts:['실주: 고른 원인과 한 줄 평을 바탕으로 분석함','수주: 한 줄 평이 있으면 함께 보고 수주한 이유를 간단히 분석함','공사 난이도와 제출 이력의 금액 변동을 함께 봄','선작업 표시가 있는 건은 분석에서 제외함']},
+  'SYS-RES': {who:'시스템', pts:['수주: 07로 넘기고 결과 분석을 시작함','실주: 결과 분석을 시작함','유찰·취소: 사유만 남기고 마감함']},
+  'INS-SPC': {who:'시스템 저장', pts:['구매사(발주처)별 최신 스펙을 미리 등록함','첫 분석부터 사용함','RFQ로 받은 스펙이 등록된 것과 다르면 차이를 표시하고 근거로 남김. 구매사가 옛 스펙을 주는 경우가 있음'], chk:['구매사 스펙을 최신으로 관리할 사람']},
+  'INS-CHR': {who:'시스템 저장', pts:['체크리스트의 고객사별 특징을 미리 등록해 첫 분석부터 사용함','02에서 남긴 의견이 쌓이고, 반복되는 특징은 담당자가 한 줄로 추가함','초기 분석, 담당자 배정, 견적서 작성 때 참고함']},
+  'INS-FIX': {who:'시스템 저장', pts:['02·03에서 재분석을 요청한 내용과 03·04에서 산출값을 고친 내용, 사유를 저장함','다음 분석과 재산출 때 참고함','그 공사에만 맞는 수정일 수 있어 바로 기준으로 쓰지 않음','같은 수정이 반복되면 체크리스트나 기준에 넣을 후보로 보여 주고, 넣을지는 사람이 정함']},
+
+  'INS-RES': {who:'시스템 저장', pts:['실주 원인, 한 줄 평, 담당자가 확인한 AI 분석을 저장함','02 재분석, 03 재산출, 04 견적서 요약 때 참고함','시스템을 쓰면서 쌓인 견적만 사용함']},
+
+  'SYS-HND': {who:'시스템', pts:['수주 문서가 등록되면 자동으로 만듦','최종 제출 견적서, 원가 내역서와 마진 메모를 담음','TBE에서 수용하기로 한 내용을 담음','수주통보서와 계약서를 담음','선작업 건에서 원가 산출을 생략했으면 견적서, 계약서, 최종 계약 금액만 담음','추가 견적이 계약되면 바뀐 내용을 다시 넘김']},
+  'NXT-BUD': {who:'외부 (실행예산 시스템)', pts:['인계 패키지를 받아 실행예산을 편성함']},
+  'EXT-REV': {who:'외부 (발주처)', pts:['수주 후 공사 범위나 수량이 바뀐 문서를 보냄']},
+  'SAL-ADD': {who:'견적 담당자', pts:['개정 문서를 원래 프로젝트에 연결해 등록함','01·02를 거치지 않고 원래 담당자가 이어서 진행함','계약 방식을 원계약 변경 / 별도 계약 중에서 고름','원래 견적은 고치지 않고 남김','이후 03 산출 → 04 승인 → 05 제출 → 계약 → 07 인계 순서로 진행함'], chk:['승인의 10억 기준을 증감액으로 볼지, 변경 후 전체 금액으로 볼지']},
+  'SAL-AMD': {who:'견적 담당자', pts:['공사는 대부분 이 방식임. 제작도 이 방식이 있음','본 견적 단가를 그대로 쓰고 수량만 바꿈. 본 견적에 없는 품목만 새 단가를 찾음','견적서에 당초 / 변경 / 증감을 표시함','변경계약서를 작성함']},
+  'SAL-SEP': {who:'견적 담당자', pts:['제작에서 많은 방식임','추가분만 따로 견적하고 새로 계약함','원래 프로젝트와 연결해 둠'], chk:['제작 추가분의 단가를 정하는 방법','탱크는 어느 계약 방식이 많은지']},
+};
+
+/* ---------- 렌더링 ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const COLOR = {flow:'var(--flow)', back:'var(--back)', ext:'var(--extline)', ref:'var(--ref)'};
+const DASH = {flow:'', back:'', ext:'', ref:'2 3'};
+
+function render(board, cfg) {
+  board.innerHTML = '';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'edges');
+  board.appendChild(svg);
+  const lanes = LANES;
+  const CWs = cfg.cols.map((_, i) => (cfg.colW || {})[i] || CW);
+  const CL = CWs.reduce((a, w) => a.concat(a[a.length - 1] + w), [0]);
+  const W = LW + CL[CWs.length] + 10;
+  let y = HH;
+  const laneTop = {};
+  lanes.forEach(L => { laneTop[L.k] = y; y += L.h; });
+  const H = y + 10;
+  board.style.width = W + 'px'; board.style.height = H + 'px';
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+
+  lanes.forEach(L => {
+    const d = document.createElement('div');
+    d.className = 'lane';
+    d.style.cssText = `top:${laneTop[L.k]}px;height:${L.h}px;width:${W}px;background:${L.k === 'ins' ? 'var(--ins-bg)' : L.ext ? 'var(--lane-ext)' : 'var(--lane)'}`;
+    d.innerHTML = `<div class="lane-label"><b>${L.t}</b><small>${L.s}</small></div>`;
+    board.appendChild(d);
+  });
+  cfg.cols.forEach((c, i) => {
+    const b = document.createElement('div');
+    b.className = 'col-band' + (i % 2 ? ' odd' : '') + (i === cfg.tank ? ' tank' : '');
+    b.style.cssText = `left:${LW + CL[i]}px;width:${CWs[i]}px;top:0;height:${H}px`;
+    board.appendChild(b);
+  });
+  const heads = [];
+  cfg.cols.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'col-h' + (i % 2 ? ' odd' : '') + (i === cfg.tank ? ' tank' : '');
+    d.style.cssText = `left:${LW + CL[i]}px;width:${CWs[i]}px`;
+    d.innerHTML = `<span class="n">${cfg.nums[i]}</span><span class="t">${c}</span>`;
+    board.appendChild(d);
+    heads.push(d);
+  });
+  /* 아래로 스크롤해도 단계 머리글이 화면 위에 붙어 있게 함 */
+  const stick = () => {
+    const off = Math.max(0, Math.min(-board.getBoundingClientRect().top, H - HH));
+    heads.forEach(d => { d.style.transform = `translateY(${off}px)`; d.classList.toggle('stuck', off > 0); });
+  };
+  window.addEventListener('scroll', stick, {passive: true}); stick();
+
+  const N = {};
+  cfg.nodes.forEach(n => {
+    const L = lanes.find(l => l.k === n.lane);
+    const cx = LW + CL[n.col] + CWs[n.col] / 2 + (n.dx || 0);
+    const cy = laneTop[n.lane] + L.h / 2 + (n.dy || 0);
+    const dec = n.ty === 'dec';
+    const w = n.w || (dec ? DW : BW), h = n.h || (dec ? DH : BH);
+    const g = {col: n.col, cx, cy, w, h, dec, x: cx - w / 2, y: cy - h / 2, laneTop: laneTop[n.lane], laneBottom: laneTop[n.lane] + L.h};
+    N[n.id] = g;
+    const d = document.createElement('div');
+    d.dataset.code = n.code;
+    d.title = '눌러서 핵심 내용 보기';
+    d.tabIndex = 0;
+    d.setAttribute('role', 'button');
+    d.addEventListener('click', () => openPanel(n, d));
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPanel(n, d); } });
+    d.style.cssText = `left:${g.x}px;top:${g.y}px;width:${w}px;height:${h}px`;
+    const chk = n.hold ? '<span class="chk hold">보류</span>' : n.chk ? `<span class="chk"${n.cp === 'r' ? ' style="right:-38px"' : ''}>인터뷰 확인</span>` : '';
+    if (dec) {
+      d.className = 'dec';
+      d.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><polygon points="${w/2},1 ${w-1},${h/2} ${w/2},${h-1} 1,${h/2}" fill="var(--dec-bg)" stroke="var(--dec-bd)" stroke-width="1.5"/></svg><span class="t">${n.t}</span>${chk}`;
+    } else {
+      d.className = 'node ' + (n.ty || '') + (n.hold ? ' hold' : '');
+      d.innerHTML = `<span class="t">${n.t}</span>${n.s ? `<span class="s">${n.s}</span>` : ''}${chk}`;
+    }
+    board.appendChild(d);
+  });
+
+  const uid = board.id;
+  const defs = document.createElementNS(NS, 'defs');
+  Object.keys(COLOR).forEach(k => {
+    defs.innerHTML += `<marker id="${uid}-m-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="${COLOR[k]}"/></marker>`;
+  });
+  svg.appendChild(defs);
+
+  const vEdge = (g, ox, top) => {
+    if (!g.dec) return top ? g.y : g.y + g.h;
+    const half = (g.h / 2) * (1 - Math.abs(ox) / (g.w / 2));
+    return top ? g.cy - half : g.cy + half;
+  };
+  const right = g => g.dec ? g.cx + g.w / 2 : g.x + g.w;
+  const left = g => g.dec ? g.cx - g.w / 2 : g.x;
+  const colX = g => LW + CL[g.col] + CWs[g.col] / 2;
+  const route = (a, b, o) => {
+    const ox = o.ox || 0;
+    if (o.m === 'v') {
+      const down = b.cy > a.cy;
+      const X = colX(a) + ox;
+      return [[X, vEdge(a, X - a.cx, !down)], [X, vEdge(b, X - b.cx, down)]];
+    }
+    if (o.m === 'h') return [[right(a), a.cy], [left(b), b.cy]];
+    if (o.m === 'hl') return [[left(a), a.cy], [right(b), b.cy]];
+    if (o.m === 'el') { const mx = (right(a) + left(b)) / 2; return [[right(a), a.cy], [mx, a.cy], [mx, b.cy], [left(b), b.cy]]; }
+    if (o.m === 'lu') { const X = colX(a) + ox; return [[left(a), a.cy], [X, a.cy], [X, b.y + b.h]]; }
+    if (o.m === 'gr') {
+      const gx = LW + CL[a.col + 1] + (o.gox || 0);
+      return [[right(a), a.cy], [gx, a.cy], [gx, b.cy], [left(b), b.cy]];
+    }
+    if (o.m === 'grb') {
+      const gx = LW + CL[b.col + 1] - 8, dy = o.dy || 16;
+      return [[left(a), a.cy + dy], [gx, a.cy + dy], [gx, b.cy + dy], [right(b), b.cy + dy]];
+    }
+    if (o.m === 'over') {
+      const x1 = colX(a) + ox, x2 = colX(b) + (o.ox2 || 0), yy = a.laneTop + (o.oy || 16);
+      return [[x1, a.y], [x1, yy], [x2, yy], [x2, b.y]];
+    }
+    if (o.m === 'bridge') {
+      const x1 = colX(a) + ox, x2 = colX(b) + (o.ox2 || 0), yy = b.y + b.h + 12;
+      return [[x1, a.y], [x1, yy], [x2, yy], [x2, b.y + b.h]];
+    }
+    if (o.m === 'under') {
+      const yy = a.laneBottom - 12;
+      return [[a.cx, a.y + a.h], [a.cx, yy], [b.cx, yy], [b.cx, b.y + b.h]];
+    }
+  };
+
+  cfg.edges.forEach(([f, t, o]) => {
+    const a = N[f], b = N[t], st = o.st || 'flow';
+    const pts = route(a, b, o);
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M' + pts.map(q => q.join(' ')).join(' L'));
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', COLOR[st]);
+    p.setAttribute('stroke-width', '1.5');
+    if (DASH[st]) p.setAttribute('stroke-dasharray', DASH[st]);
+    if (o.pend) p.setAttribute('stroke-dasharray', '5 4');
+    p.setAttribute('marker-end', `url(#${uid}-m-${st})`);
+    svg.appendChild(p);
+    if (!o.l) return;
+    let best = 0, bi = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = Math.abs(pts[i+1][0] - pts[i][0]) + Math.abs(pts[i+1][1] - pts[i][1]);
+      if (len > best) { best = len; bi = i; }
+    }
+    const [p1, p2] = [pts[bi], pts[bi+1]];
+    const horiz = Math.abs(p1[1] - p2[1]) < 1;
+    const tx = document.createElementNS(NS, 'text');
+    tx.textContent = o.l;
+    if (horiz) {
+      tx.setAttribute('x', (p1[0] + p2[0]) / 2 + (o.lx || 0)); tx.setAttribute('y', o.below ? p1[1] + 15 : p1[1] - 7);
+      tx.setAttribute('text-anchor', 'middle');
+    } else {
+      const leftSide = ((o.ox || 0) < 0 || o.lside) && !o.rside;
+      tx.setAttribute('x', p1[0] + (leftSide ? -6 : 6) + (o.lx || 0));
+      tx.setAttribute('y', (p1[1] + p2[1]) / 2 + 4 + (o.ly || 0));
+      tx.setAttribute('text-anchor', leftSide ? 'end' : 'start');
+    }
+    svg.appendChild(tx);
+    const bb = tx.getBBox();
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', bb.x - 3); r.setAttribute('y', bb.y - 1);
+    r.setAttribute('width', bb.width + 6); r.setAttribute('height', bb.height + 2);
+    r.setAttribute('rx', 3); r.setAttribute('fill', 'var(--chip)'); r.setAttribute('opacity', '0.92');
+    svg.insertBefore(r, tx);
+  });
+}
+
+/* ---------- 오른쪽 요약 패널 ---------- */
+const panel = document.getElementById('panel');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const WHO_CLASS = {ai:'who-ai', sys:'who-sys', ceo:'who-ceo', ext:'who-ext', nxt:'who-ext'};
+let selEl = null, lastFocus = null;
+
+function openPanel(n, el) {
+  const info = INFO[n.code];
+  if (!info) return;
+  const lane = LANES.find(l => l.k === n.lane);
+  document.getElementById('pn-stage').textContent = `${CUR.nums[n.col]} ${CUR.cols[n.col]} · ${lane.t}`;
+  document.getElementById('pn-title').textContent = n.t.replace(/<br>/g, ' ');
+  const scope = n.hold ? ['sc-off', '보류']
+    : n.ty === 'ext' ? ['sc-off', '시스템 밖']
+    : n.ty === 'out' ? ['sc-off', '견적 AI 범위 밖 · 다음 단계']
+    : null;
+  let chips = `<span class="chip ${WHO_CLASS[n.lane] || ''}">담당: ${esc(info.who)}</span>${scope ? `<span class="chip ${scope[0]}">${scope[1]}</span>` : ''}`;
+  if (n.chk) chips += '<span class="chip sc-int">인터뷰 확인</span>';
+  document.getElementById('pn-chips').innerHTML = chips;
+  document.getElementById('pn-pts').innerHTML = info.pts.map(p => `<li>${esc(p)}</li>`).join('');
+  document.getElementById('pn-chk').innerHTML = info.chk && info.chk.length
+    ? `<h3>${n.chk ? '확인 필요 사항 (영업부 확인)' : '확인 필요 사항'}</h3><div class="ask"><ul>${info.chk.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`
+    : '';
+  if (selEl) selEl.classList.remove('sel');
+  selEl = el; el.classList.add('sel');
+  if (!panel.classList.contains('on')) lastFocus = el;
+  panel.classList.add('on');
+  panel.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('panel-open');
+  panel.scrollTop = 0;
+  requestAnimationFrame(() => el.scrollIntoView({behavior: 'smooth', block: 'nearest', inline: 'nearest'}));
+}
+function closePanel() {
+  if (!panel.classList.contains('on')) return;
+  panel.classList.remove('on');
+  panel.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('panel-open');
+  if (selEl) { selEl.classList.remove('sel'); selEl.focus({preventScroll: true}); }
+  selEl = null;
+}
+panel.querySelector('.x').addEventListener('click', closePanel);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+render(document.getElementById('b-current'), CUR);
+CUR.cols.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = CUR.nums[i] + ' ' + c.replace(/^(제작·공사|탱크) : .*/, '$1');
+  if (i === CUR.tank) b.className = 'tk';
+  b.onclick = () => { let x = 0; for (let k = 0; k < i; k++) x += CUR.colW[k]; document.querySelector('.wrap').scrollTo({left: x, behavior: 'smooth'}); };
+  document.getElementById('jump').appendChild(b);
+});
+
+const PG = {ov: [document.getElementById('tab-ov'), document.getElementById('pg-ov')], dt: [document.getElementById('tab-dt'), document.getElementById('pg-dt')], cp: [document.getElementById('tab-cp'), document.getElementById('pg-cp')]};
+function showPage(k) {
+  closePanel();
+  Object.keys(PG).forEach(x => { PG[x][0].setAttribute('aria-selected', x === k); PG[x][1].hidden = x !== k; });
+  window.dispatchEvent(new Event('resize'));
+}
+PG.ov[0].onclick = () => showPage('ov');
+PG.dt[0].onclick = () => showPage('dt');
+PG.cp[0].onclick = () => showPage('cp');
+const press = (el, fn) => { el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
+document.querySelectorAll('.ovs .hd').forEach(b => press(b, () => { showPage('dt'); window.scrollTo(0, 0); document.getElementById('jump').children[+b.dataset.col].click(); }));
+document.querySelectorAll('.ovs .nd').forEach(g => press(g, () => { const n = CUR.nodes.find(x => x.code === g.dataset.code); if (n) openPanel(n, g); }));
+const fromHash = () => showPage({'#detail': 'dt', '#compress': 'cp'}[location.hash] || 'ov');
+window.addEventListener('hashchange', fromHash);
+fromHash();
+</script>
+</body>
+</html>
