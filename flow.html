@@ -175,26 +175,6 @@ h1{font-size:20px;font-weight:600;margin:0 0 4px}
 .ov-x>b{font-size:14.5px}
 .ov-x div{font-size:13px;font-weight:600;line-height:1.4;word-break:keep-all}
 .ov-x small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
-.cp{padding:16px 28px 48px;max-width:1080px;font-size:15px;line-height:1.7;word-break:keep-all}
-.cp h2{font-size:21px;margin:4px 0 14px}
-.cp h3{font-size:16.5px;margin:30px 0 8px}
-.cp ul,.cp ol{margin:6px 0;padding-left:22px}
-.cp-sum,.cp-ex{border:1px solid var(--border);border-radius:10px;background:var(--card);padding:12px 18px;margin:10px 0}
-.cp-sum{border-color:var(--ai-bd);background:var(--ai-bg)}
-.cp-t{overflow-x:auto;margin:8px 0}
-.cp table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
-.cp th,.cp td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
-.cp th{background:var(--lane);font-weight:600}
-.cp thead th{white-space:nowrap}
-.cp-flow{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:6px 0}
-.cp-flow>i{font-style:normal;color:var(--muted);flex:none}
-.cp-b{border:1.5px solid var(--box-bd);background:var(--box);border-radius:8px;padding:8px 11px;text-align:center;flex:1 1 0;min-width:112px;line-height:1.4;font-size:14px}
-.cp-b.ai{border-color:var(--ai-bd);background:var(--ai-bg)}
-.cp-b.sys{border-color:var(--sys-bd);background:var(--sys-bg)}
-.cp-b small{display:block;font-size:12px;color:var(--muted)}
-.cp-two{display:flex;flex-direction:column;gap:8px;flex:1.7 1 0;min-width:190px}
-.cp-two .cp-b{flex:none}
-@media (max-width:760px){.cp{padding:14px 16px 40px}.cp-flow{flex-direction:column;align-items:stretch}.cp-flow>i{text-align:center;transform:rotate(90deg)}.cp-b,.cp-two{flex:none}}
 @media (max-width:900px){.ov-x{grid-template-columns:1fr 1fr}.ov-x>b{grid-column:1/-1}}
 @media print{@page{size:A3 landscape;margin:8mm}.tabs{display:none}.ovs{min-width:0}}
 </style>
@@ -207,7 +187,6 @@ h1{font-size:20px;font-weight:600;margin:0 0 4px}
 <div class="tabs" role="tablist">
   <button type="button" role="tab" id="tab-ov" aria-controls="pg-ov" aria-selected="true">한눈에 보기</button>
   <button type="button" role="tab" id="tab-dt" aria-controls="pg-dt" aria-selected="false">상세 흐름</button>
-  <button type="button" role="tab" id="tab-cp" aria-controls="pg-cp" aria-selected="false">제작 강도계산 검토</button>
 </div>
 <section class="page ov" id="pg-ov" role="tabpanel" aria-labelledby="tab-ov">
   <div class="ov-key">
@@ -227,104 +206,6 @@ h1{font-size:20px;font-weight:600;margin:0 0 4px}
     <div>기존 건의 메일<small>새로 만들지 않고 기존 프로젝트에 연결</small></div>
     <div>견적 제출 안 함<small>제출 전 어느 단계에서든 사유를 남기고 마감</small></div>
   </div>
-</section>
-<section class="page cp" id="pg-cp" role="tabpanel" aria-labelledby="tab-cp" hidden>
-  <h2>제작 견적 강도계산 검토</h2>
-  <div class="cp-sum">
-    <b>검토 결과</b>
-    <ul>
-      <li>셸·경판의 두께는 시스템이 견적용으로 대략 계산할 수 있을 것으로 보임</li>
-      <li>열교환기, 타워처럼 복잡한 건은 COMPRESS를 돌려 나온 PDF를 올려 반영함</li>
-      <li>실제 견적 자료로 시험하지 않은 상태임. 3~5건으로 정확도를 확인해야 함</li>
-    </ul>
-  </div>
-
-  <h3>1. 필요한 이유</h3>
-  <ul>
-    <li>제작은 강도에 따라 판재 두께가 달라지고, 두께에 따라 자재비가 달라짐</li>
-    <li>같은 크기의 판재도 8mm에서 10mm가 되면 중량이 25% 늘어남</li>
-    <li>데이터시트에는 셸 두께가 없음. 그래서 도면 없이 데이터시트만 있는 건은 COMPRESS로 부재별 두께를 계산한 뒤 견적함</li>
-    <li>COMPRESS는 압력용기의 부재별 필요 두께를 계산하는 강도계산 프로그램임</li>
-  </ul>
-
-  <h3>2. 견적 흐름</h3>
-  <div class="cp-flow">
-    <div class="cp-b"><b>데이터시트</b><small>도면이 있으면 도면의 두께를 씀</small></div>
-    <i aria-hidden="true">→</i>
-    <div class="cp-b ai"><b>조건 읽기</b><small>AI</small></div>
-    <i aria-hidden="true">→</i>
-    <div class="cp-b"><b>조건 확인·방법 선택</b><small>견적 담당자</small></div>
-    <i aria-hidden="true">→</i>
-    <div class="cp-two">
-      <div class="cp-b sys"><b>가. 시스템 간이 계산</b><small>셸·경판 두께 계산</small></div>
-      <div class="cp-b"><b>나. COMPRESS PDF 올리기</b><small>담당자가 돌리고 AI가 PDF를 읽음</small></div>
-    </div>
-    <i aria-hidden="true">→</i>
-    <div class="cp-b sys"><b>중량·자재비</b><small>03 물량·원가 산출</small></div>
-    <i aria-hidden="true">→</i>
-    <div class="cp-b"><b>견적서 작성</b><small>04</small></div>
-  </div>
-
-  <h3>3. 건별로 방법을 고름</h3>
-  <div class="cp-t"><table>
-    <thead><tr><th>구분</th><th>가. 시스템 간이 계산</th><th>나. COMPRESS PDF 올리기</th></tr></thead>
-    <tbody>
-      <tr><th>맞는 건</th><td>단순한 압력용기, 예가처럼 대략 금액만 필요한 건</td><td>열교환기, 타워, 금액이 큰 건</td></tr>
-      <tr><th>셸·경판</th><td>시스템이 계산함</td><td>PDF 값을 씀</td></tr>
-      <tr><th>나머지 부재</th><td>담당자가 입력함</td><td>PDF 값을 쓰고, PDF에 없는 부재는 담당자가 입력함</td></tr>
-      <tr><th>줄어드는 일</th><td>COMPRESS를 돌리는 일, 결과를 옮겨 적는 일</td><td>결과를 옮겨 적는 일</td></tr>
-    </tbody>
-  </table></div>
-  <ul>
-    <li>복잡한 부재를 COMPRESS로 계산하려면 보통 셸과 경판도 함께 넣음. 그래서 한 건 안에서 부재별로 나누지 않고 건별로 고름</li>
-    <li>간이 계산을 한 뒤 PDF를 올리면 PDF 값으로 바꾸고, 두 값의 차이를 보여 줌</li>
-  </ul>
-
-  <h3>4. 간이 계산 방법</h3>
-  <ol>
-    <li>AI가 데이터시트에서 설계압력, 설계온도, 내경, 재질, 부식여유, 용접효율을 읽음</li>
-    <li>담당자가 읽은 값을 확인하고 빠진 값을 채움</li>
-    <li>시스템이 정해진 공식으로 최소 두께를 계산하고, 시중 판재 두께로 올림</li>
-    <li>시스템이 두께로 중량과 자재비를 계산함</li>
-  </ol>
-  <div class="cp-ex">
-    <b>계산 예시 (내압을 받는 원통 셸, 숫자는 임의)</b>
-    <ul>
-      <li>조건: 압력 1.0MPa, 안쪽 반지름 500mm, 허용응력 138MPa, 용접효율 0.85, 부식여유 3mm</li>
-      <li>계산: 1.0 × 500 ÷ (138 × 0.85 − 0.6 × 1.0) + 3 = 약 7.3mm</li>
-      <li>선택: 8mm 판재</li>
-    </ul>
-  </div>
-  <ul>
-    <li>두께는 AI가 추정하지 않고 공식으로 계산함. 같은 조건이면 항상 같은 값이 나옴</li>
-    <li>결과는 '견적용 추정 두께'로 표시하고, 수주 후 설계에는 쓰지 않음</li>
-  </ul>
-
-  <h3>5. 부재별 가능 범위</h3>
-  <div class="cp-t"><table>
-    <thead><tr><th>부재·조건</th><th>간이 계산</th><th>내용</th></tr></thead>
-    <tbody>
-      <tr><td>내압을 받는 셸, 경판</td><td><b>가능</b></td><td>공식이 단순해 먼저 적용함</td></tr>
-      <tr><td>외압·진공 조건, 노즐 보강</td><td>나중에 검토</td><td>기준 차트와 추가 조건이 필요함</td></tr>
-      <tr><td>튜브시트, 플랜지, 바람·지진을 받는 지지부</td><td>제외</td><td>계산이 복잡해 COMPRESS 결과를 씀</td></tr>
-      <tr><td>배플 등 압력으로 두께를 정하지 않는 판재</td><td>해당 없음</td><td>도면·데이터시트 값이나 담당자 입력을 씀</td></tr>
-    </tbody>
-  </table></div>
-
-  <h3>6. 필요한 자료와 확인할 내용</h3>
-  <div class="cp-t"><table>
-    <thead><tr><th>확인할 곳</th><th>내용</th></tr></thead>
-    <tbody>
-      <tr><td>제작 견적 담당자</td><td><ul>
-        <li>같은 건의 데이터시트, COMPRESS PDF, 견적서 3~5건 (압력용기부터)</li>
-        <li>용접효율과 부식여유를 보통 얼마로 넣는지, 두께를 얼마나 여유 있게 고르는지</li>
-        <li>제작 견적 중 단순한 압력용기가 얼마나 되는지</li>
-        <li>계산한 두께와 자재비의 차이를 어디까지 받아들일 수 있는지</li></ul></td></tr>
-      <tr><td>기술부</td><td><ul>
-        <li>계산 공식과 적용 범위가 맞는지</li>
-        <li>재질·온도별 허용응력표</li></ul></td></tr>
-    </tbody>
-  </table></div>
 </section>
 <section class="page" id="pg-dt" role="tabpanel" aria-labelledby="tab-dt">
   <div class="desc"><ul style="margin:0;padding-left:20px">
@@ -407,7 +288,7 @@ const CUR = {
     {id:'S3b', code:'SAL-VEN', lane:'sal', col:2, dx:105, h:84, t:'협력업체 견적 등록', s:'견적서를 올리면<br>AI가 품목·단가를 읽음'},
     {id:'I3a', code:'AI-ANL', lane:'ai', col:2, ty:'ai', dx:-100, w:160, h:84, t:'세부 분석', s:'세부 체크리스트 기준<br>전체 문서'},
     {id:'I3b', code:'AI-QTY', lane:'ai', col:2, ty:'ai', dx:105, w:170, h:92, t:'물량·원가 산출', s:'BM 기준 · 도면은 비교용<br>→ 04 견적서 작성'},
-    {id:'X3', code:'SYS-STR', lane:'sys', col:2, ty:'sys', dx:0, w:160, h:88, t:'제작 강도계산', s:'시스템 간이 계산 또는<br>COMPRESS PDF'},
+    {id:'X3', code:'SYS-STR', lane:'sys', col:2, ty:'sys', dx:0, w:160, h:88, t:'제작 강도계산', s:'도면에 두께가 없으면<br>계산 또는 COMPRESS PDF'},
     {id:'A2', code:'ADM-DB', lane:'adm', col:2, dx:105, t:'단가·기준 DB', s:'단가·공수·요율'},
     /* 03-B 탱크 */
     {id:'I4a', code:'AI-TSP', lane:'ai', col:3, ty:'ai', dx:-325, w:134, h:84, t:'사양·범위 추출', s:'형식·크기·재질·두께<br>포함·제외 범위'},
@@ -563,7 +444,7 @@ const INFO = {
   'VEN-CIV': {who:'외부 (협력업체)', pts:['담당자의 견적 요청에 업체가 견적서를 보냄','승인 업체 목록(AVL)이 있으면 목록에 있는 업체에 요청함']},
   'SAL-VEN': {who:'견적 담당자', pts:['업체에게 받은 견적서를 올리면 AI가 품목과 단가를 읽음','담당자가 확인한 단가를 원가 산출에 씀']},
   'AI-QTY': {who:'AI (읽기), 시스템 (계산)', pts:['BM 물량을 기준으로 함','도면 물량은 비교용으로만 쓰고, BM과 차이가 큰 항목을 표시함','BM 없이 ISO 도면만 있으면 도면 물량에 약 5%를 더함','도면 비교가 안 되어도 BM만으로 끝까지 진행할 수 있음','단가·공수를 적용해 자재비, 인건비, 경비를 계산함','제작은 간접비 폭이 작아 인건비 쪽에 넣음','TBE로 범위가 크게 바뀐 경우에만 담당자가 다시 산출을 요청함','다시 산출할 때 인사이트 DB의 수정 내역과 수주·실주 분석을 참고함']},
-  'SYS-STR': {who:'견적 담당자 (확인·방법 선택), 시스템 (계산)', pts:['제작 건만 해당함. 강도에 따라 판재 두께와 자재비가 달라짐','도면에 두께가 있으면 그 값을 씀','단순한 압력용기는 시스템이 셸·경판 두께를 견적용으로 대략 계산함','열교환기, 타워처럼 복잡한 건은 담당자가 COMPRESS를 돌려 PDF를 올리고, AI가 부재별 재질과 두께를 읽음','어느 방법을 쓸지는 담당자가 건별로 고름','PDF를 올리면 간이 계산 값 대신 PDF 값을 씀','자세한 내용은 제작 강도계산 검토 탭에 있음']},
+  'SYS-STR': {who:'시스템 (계산), 견적 담당자 (확인)', pts:['제작 건만 해당함. 강도에 따라 판재 두께와 자재비가 달라짐','AI가 받은 자료를 품목별로 셋으로 나누고 담당자가 확인함','도면에 두께가 있음: 도면의 두께를 읽음','설계 데이터시트만 있음: 시스템이 두께를 계산함','성능 데이터시트만 있음: 담당자가 HTRI로 크기를 정한 뒤, 설계 데이터시트와 똑같이 계산함','시스템이 계산하지 못하는 부재는 담당자가 COMPRESS를 돌려 PDF를 올리고, AI가 재질과 두께를 읽음','계산한 두께는 담당자가 확인한 뒤 견적에 씀. 수주 후 설계에는 쓰지 않음']},
   'ADM-DB': {who:'운영자', pts:['자재 단가, 노임, 공수 기준, 요율을 관리함','계산에 쓰는 값이라 인사이트 DB와 따로 둠','물가협회 단가는 참고용으로 씀','비슷한 공사의 실행 비용이 넘쳤으면 요율 조정을 제안함. 바꿀지는 사람이 정함']},
 
   'AI-TSP': {who:'AI', pts:['데이터시트, 시방서, 장비 목록을 읽음','탱크별 형식, 크기, 용량, 재질, 두께를 표로 만듦','견적 범위를 포함 / 제외 / 확인으로 나눔']},
@@ -838,7 +719,7 @@ CUR.cols.forEach((c, i) => {
   document.getElementById('jump').appendChild(b);
 });
 
-const PG = {ov: [document.getElementById('tab-ov'), document.getElementById('pg-ov')], dt: [document.getElementById('tab-dt'), document.getElementById('pg-dt')], cp: [document.getElementById('tab-cp'), document.getElementById('pg-cp')]};
+const PG = {ov: [document.getElementById('tab-ov'), document.getElementById('pg-ov')], dt: [document.getElementById('tab-dt'), document.getElementById('pg-dt')]};
 function showPage(k) {
   closePanel();
   Object.keys(PG).forEach(x => { PG[x][0].setAttribute('aria-selected', x === k); PG[x][1].hidden = x !== k; });
@@ -846,11 +727,10 @@ function showPage(k) {
 }
 PG.ov[0].onclick = () => showPage('ov');
 PG.dt[0].onclick = () => showPage('dt');
-PG.cp[0].onclick = () => showPage('cp');
 const press = (el, fn) => { el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
 document.querySelectorAll('.ovs .hd').forEach(b => press(b, () => { showPage('dt'); window.scrollTo(0, 0); document.getElementById('jump').children[+b.dataset.col].click(); }));
 document.querySelectorAll('.ovs .nd').forEach(g => press(g, () => { const n = CUR.nodes.find(x => x.code === g.dataset.code); if (n) openPanel(n, g); }));
-const fromHash = () => showPage({'#detail': 'dt', '#compress': 'cp'}[location.hash] || 'ov');
+const fromHash = () => showPage({'#detail': 'dt'}[location.hash] || 'ov');
 window.addEventListener('hashchange', fromHash);
 fromHash();
 </script>
