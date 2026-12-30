@@ -621,7 +621,6 @@ const INFO = {
   'EXT-TBE': {who:'외부 (발주처)', pts:['제출한 견적에 대해 발주처가 기술 내용을 묻고 평가함','탈락하면 바로 06으로 넘어감']},
   'EXT-NEG': {who:'외부 (발주처)', pts:['발주처가 금액 조정을 요청함','기술평가 없이 NEGO만 여러 번 하는 경우도 있음']},
   'SAL-TBE': {who:'견적 담당자', pts:[
-    {h:'용어', p:['TBE (Technical Bid Evaluation, 기술평가): 발주처가 우리 견적이 요구한 사양과 범위에 맞는지 평가하는 것','TBE Sheet: 요구 항목별로 발주처의 질문과 우리 답변을 적는 표','TCM (Technical Clarification Meeting, 기술 확인 회의): 기술평가 중에 발주처와 만나 애매하거나 서로 다른 부분을 확인하는 회의. 필요할 때만 함']},
     {h:'답변', p:['질의에 답변하고 TBE Sheet를 올림. 개정되면 다시 올림','AI가 정리한 요구 항목과 예전 견적을 보고 반영할지 정함','TCM은 시스템 밖에서 하고, 회의에서 정한 내용은 TBE Sheet와 견적서에 반영함']},
     {h:'금액 수정', p:['기술 추가, 물량 추가로 바뀌는 금액을 직접 고침. 원가 내역서도 함께 고침','고친 값으로 시스템이 합계를 다시 계산하고 이전 회차와의 차이를 보여 줌','범위가 크게 바뀐 경우에만 03에서 다시 산출함','탱크: 사양이나 범위가 바뀐 외주 패키지가 있으면 그 패키지만 업체 견적을 다시 받아 외주비를 고침']},
     {h:'다시 제출', p:['금액이 바뀌면 승인받은 뒤 다시 제출함. 답변만 하는 경우는 승인 없이 기록함']},
@@ -887,20 +886,21 @@ const WHO_CLASS = {ai:'who-ai', sys:'who-sys', ceo:'who-ceo', ext:'who-ext', nxt
 let selEl = null, lastFocus = null, curNode = null;
 /* ---------- 용어: [단계, 이름, 설명에서 찾을 말, 뜻] ---------- */
 const TERMS = [
-  ['전체', '발주처 (구매사)', '발주처|구매사', '우리에게 공사나 제작을 맡기는 회사'],
-  ['01 접수·등록', 'RFQ', 'RFQ', '발주처가 보내는 견적 요청'],
+  ['01 접수·등록', 'RFQ (Request for Quotation, 견적 요청서)', 'RFQ', '발주처가 보내는 견적 요청'],
   ['01 접수·등록', '예가', '예가', '본입찰 전에 대략의 금액을 미리 내는 견적'],
   ['01 접수·등록', '선작업', '선작업', 'RFQ가 오기 전에 발주처가 담당자에게 직접 연락해 와서 견적 작업을 먼저 진행하는 건'],
   ['02 초기 분석·담당자 배정', '현설 (현장설명회)', '현장설명회|현설', '발주처가 현장에서 공사 내용을 설명하는 자리'],
-  ['03 세부 분석·물량·원가', 'BM', '(?<![A-Za-z])BM(?![A-Za-z])', '필요한 자재와 수량을 적은 목록'],
+  ['03 세부 분석·물량·원가', 'BM (Bill of Materials, 자재 명세서)', '(?<![A-Za-z])BM(?![A-Za-z])', '필요한 자재와 수량을 적은 목록'],
   ['03 세부 분석·물량·원가', '강도계산', '강도계산(?!서)', '압력 등을 버티는 데 필요한 철판 두께를 구하는 계산'],
   ['03 세부 분석·물량·원가', '견적폼', '견적폼', '제작에서 기기 종류별로 쓰는 견적 계산 양식'],
   ['03 세부 분석·물량·원가', '외주 패키지', '외주 패키지', '외부 업체에 맡길 일을 분야별로 묶은 것'],
-  ['03 세부 분석·물량·원가', '승인 업체 (AVL)', '승인 업체|AVL', '발주처가 써도 된다고 정한 자재·외주 업체. AVL은 그 업체들을 적은 목록'],
+  ['03 세부 분석·물량·원가', '승인 업체 · AVL (Approved Vendor List, 승인 업체 목록)', '승인 업체|AVL', '발주처가 써도 된다고 정한 자재·외주 업체. AVL은 그 업체들을 적은 목록'],
   ['04 견적서·승인', '직접비', '직접비', '자재비, 인건비처럼 그 일에 바로 들어가는 비용. 탱크에서는 외주에 넣지 않은 비용만 계산함'],
   ['04 견적서·승인', '수주전략회의', '수주전략회의', '10억 이상 견적의 방향과 금액을 정하는 회의'],
-  ['05 견적 제출·협상', 'TBE', 'TBE', '발주처의 기술평가. 우리 견적이 요구한 사양과 범위에 맞는지 평가함'],
-  ['05 견적 제출·협상', 'NEGO', 'NEGO', '발주처와 하는 가격 협상'],
+  ['05 견적 제출·협상', 'TBE (Technical Bid Evaluation, 기술평가)', 'TBE(?! ?Sheet)', '발주처가 우리 견적이 요구한 사양과 범위에 맞는지 평가하는 것'],
+  ['05 견적 제출·협상', 'TBE Sheet', 'TBE ?Sheet', '요구 항목별로 발주처의 질문과 우리 답변을 적는 표'],
+  ['05 견적 제출·협상', 'TCM (Technical Clarification Meeting, 기술 확인 회의)', 'TCM', '기술평가 중에 발주처와 만나 애매하거나 서로 다른 부분을 확인하는 회의. 필요할 때만 함'],
+  ['05 견적 제출·협상', 'NEGO (Negotiation, 가격 협상)', 'NEGO', '견적을 낸 뒤 발주처와 금액을 협의하는 것'],
   ['06 수주 결과', '수주 / 실주 / 유찰', '수주(?!전략|통보)|실주|유찰', '수주: 일을 따냄. 실주: 따내지 못함. 유찰: 참여 업체가 부족해 입찰이 성립하지 않음'],
   ['07 인계·추가 견적', '실행예산', '실행예산(?!서)', '수주한 뒤 실제로 쓸 비용을 짠 예산'],
 ];
@@ -930,10 +930,9 @@ function openPanel(n, el) {
   document.getElementById('pn-chips').innerHTML = chips;
   /* 흐리게 보이는 박스를 누르면 종류와 상관없이 설명을 모두 보여 줌 */
   const dim = document.querySelector(`#b-current [data-nid="${n.id}"]`), all = !!dim && dim.classList.contains('k-off');
-  /* 'TBE 대응'에는 용어 칸이 따로 있어 TBE는 다시 표시하지 않음 */
-  seen = new Set(n.code === 'SAL-TBE' ? [TERMS.findIndex(t => t[1] === 'TBE')] : []);
+  seen = new Set();
   curNode = n;
-  document.getElementById('pn-pts').innerHTML = info.pts.map(p => typeof p === 'string' ? p : {h: p.h, p: p.p.filter(q => all || fits(kindOf(q)))}).filter(p => (all || fits(kindOf(p.h || p))) && (!p.p || p.p.length)).map(p => typeof p === 'string' ? `<li>${gloss(p)}</li>` : `<li class="sec"><h4>${esc(p.h)}</h4><ul>${p.p.map(q => `<li>${p.h === '용어' ? esc(q) : gloss(q)}</li>`).join('')}</ul></li>`).join('');
+  document.getElementById('pn-pts').innerHTML = info.pts.map(p => typeof p === 'string' ? p : {h: p.h, p: p.p.filter(q => all || fits(kindOf(q)))}).filter(p => (all || fits(kindOf(p.h || p))) && (!p.p || p.p.length)).map(p => typeof p === 'string' ? `<li>${gloss(p)}</li>` : `<li class="sec"><h4>${esc(p.h)}</h4><ul>${p.p.map(q => `<li>${gloss(q)}</li>`).join('')}</ul></li>`).join('');
   document.getElementById('pn-chk').innerHTML = info.chk && info.chk.length
     ? `<h3>${n.chk ? '확인 필요 사항 (영업부 확인)' : '확인 필요 사항'}</h3><div class="ask"><ul>${info.chk.map(p => `<li>${gloss(p)}</li>`).join('')}</ul></div>`
     : '';
